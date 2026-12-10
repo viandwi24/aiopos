@@ -1,0 +1,57 @@
+{
+  "id": "V12",
+  "description": "Refund jumlah desimal dengan pajak sudah termasuk: nilai dan pajak per refund dibulatkan setengah ke atas secara kumulatif, refund terakhir mengambil sisa",
+  "input": {
+    "lines": [{ "unit_price": 3333, "qty_milli": 3000 }],
+    "tax_rate_bp": 1100,
+    "tax_inclusive": true
+  },
+  "expected": {
+    "lines": [{ "gross": 9999, "line_discount": 0, "order_discount_alloc": 0, "net": 9999 }],
+    "subtotal": 9999,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 991,
+    "rounding": 0,
+    "total": 9999
+  },
+  "refunds": [
+    {
+      "lines": [{ "line": 0, "qty_milli": 1000 }],
+      "expected": {
+        "lines": [{ "amount": 3333, "tax": 330 }],
+        "lines_amount": 3333,
+        "service_charge": 0,
+        "tax": 330,
+        "rounding": 0,
+        "total": 3333,
+        "full": false
+      }
+    },
+    {
+      "lines": [{ "line": 0, "qty_milli": 1500 }],
+      "expected": {
+        "lines": [{ "amount": 5000, "tax": 496 }],
+        "lines_amount": 5000,
+        "service_charge": 0,
+        "tax": 496,
+        "rounding": 0,
+        "total": 5000,
+        "full": false
+      }
+    },
+    {
+      "lines": [{ "line": 0, "qty_milli": 500 }],
+      "expected": {
+        "lines": [{ "amount": 1666, "tax": 165 }],
+        "lines_amount": 1666,
+        "service_charge": 0,
+        "tax": 165,
+        "rounding": 0,
+        "total": 1666,
+        "full": true
+      }
+    }
+  ]
+}

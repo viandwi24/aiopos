@@ -1,0 +1,57 @@
+{
+  "id": "V4",
+  "description": "Opsi tambahan, jumlah desimal, diskon baris nominal, produk bebas pajak",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 22000,
+        "modifiers_total": 6000,
+        "qty_milli": 1000,
+        "discount": {
+          "kind": "amount",
+          "value": 3000
+        }
+      },
+      {
+        "unit_price": 85000,
+        "qty_milli": 1250
+      },
+      {
+        "unit_price": 5000,
+        "qty_milli": 3000,
+        "tax_exempt": true
+      }
+    ],
+    "tax_rate_bp": 1100,
+    "tax_inclusive": false
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 28000,
+        "line_discount": 3000,
+        "order_discount_alloc": 0,
+        "net": 25000
+      },
+      {
+        "gross": 106250,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 106250
+      },
+      {
+        "gross": 15000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 15000
+      }
+    ],
+    "subtotal": 146250,
+    "discount_total": 3000,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 14438,
+    "rounding": 0,
+    "total": 160688
+  }
+}

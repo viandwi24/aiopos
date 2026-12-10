@@ -1,0 +1,180 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`receipt snapshots 58 mm bytes and preview do not change silently 1`] = `
+"       Warung Kopi Contoh
+          Outlet Pusat
+   Jl. Contoh No. 1, Jakarta
+--------------------------------
+No                        S-0042
+Tanggal         2026-12-08 14:05
+Kasir                        Ani
+--------------------------------
+Kopi susu
+  2 x Rp18.000          Rp40.000
+  + Es batu
+  + Gula aren +Rp2.000
+Roti bakar cokelat keju spesial
+  1 x Rp22.500          Rp22.500
+--------------------------------
+Subtotal                Rp62.500
+Diskon                  -Rp2.500
+Pajak                    Rp6.600
+--------------------------------
+TOTAL                   Rp66.600
+Tunai                   Rp70.000
+Kembalian                Rp3.400
+--------------------------------
+Terima kasih, sampai jumpa lagi!
+
+[QR https://example.test/r/abc123]
+
+
+
+[POTONG]"
+`;
+
+exports[`receipt snapshots 58 mm bytes and preview do not change silently 2`] = `"1b 40 1b 61 01 1b 45 01 57 61 72 75 6e 67 20 4b 6f 70 69 20 43 6f 6e 74 6f 68 0a 1b 45 00 1b 61 00 1b 61 01 4f 75 74 6c 65 74 20 50 75 73 61 74 0a 1b 61 00 1b 61 01 4a 6c 2e 20 43 6f 6e 74 6f 68 20 4e 6f 2e 20 31 2c 20 4a 61 6b 61 72 74 61 0a 1b 61 00 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 0a 4e 6f 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 53 2d 30 30 34 32 0a 54 61 6e 67 67 61 6c 20 20 20 20 20 20 20 20 20 32 30 32 36 2d 31 32 2d 30 38 20 31 34 3a 30 35 0a 4b 61 73 69 72 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 41 6e 69 0a 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 0a 4b 6f 70 69 20 73 75 73 75 0a 20 20 32 20 78 20 52 70 31 38 2e 30 30 30 20 20 20 20 20 20 20 20 20 20 52 70 34 30 2e 30 30 30 0a 20 20 2b 20 45 73 20 62 61 74 75 0a 20 20 2b 20 47 75 6c 61 20 61 72 65 6e 20 2b 52 70 32 2e 30 30 30 0a 52 6f 74 69 20 62 61 6b 61 72 20 63 6f 6b 65 6c 61 74 20 6b 65 6a 75 20 73 70 65 73 69 61 6c 0a 20 20 31 20 78 20 52 70 32 32 2e 35 30 30 20 20 20 20 20 20 20 20 20 20 52 70 32 32 2e 35 30 30 0a 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 0a 53 75 62 74 6f 74 61 6c 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 52 70 36 32 2e 35 30 30 0a 44 69 73 6b 6f 6e 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 2d 52 70 32 2e 35 30 30 0a 50 61 6a 61 6b 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 52 70 36 2e 36 30 30 0a 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 0a 1b 45 01 54 4f 54 41 4c 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 52 70 36 36 2e 36 30 30 0a 1b 45 00 54 75 6e 61 69 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 52 70 37 30 2e 30 30 30 0a 4b 65 6d 62 61 6c 69 61 6e 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 52 70 33 2e 34 30 30 0a 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 0a 1b 61 01 54 65 72 69 6d 61 20 6b 61 73 69 68 2c 20 73 61 6d 70 61 69 20 6a 75 6d 70 61 20 6c 61 67 69 21 0a 1b 61 00 0a 1b 61 01 1d 28 6b 04 00 31 41 32 00 1d 28 6b 03 00 31 43 06 1d 28 6b 03 00 31 45 31 1d 28 6b 20 00 31 50 30 68 74 74 70 73 3a 2f 2f 65 78 61 6d 70 6c 65 2e 74 65 73 74 2f 72 2f 61 62 63 31 32 33 1d 28 6b 03 00 31 51 30 1b 61 00 1b 64 03 1d 56 00"`;
+
+exports[`receipt snapshots 80 mm bytes and preview do not change silently 1`] = `
+"               Warung Kopi Contoh
+                  Outlet Pusat
+           Jl. Contoh No. 1, Jakarta
+------------------------------------------------
+No                                        S-0042
+Tanggal                         2026-12-08 14:05
+Kasir                                        Ani
+------------------------------------------------
+Kopi susu
+  2 x Rp18.000                          Rp40.000
+  + Es batu
+  + Gula aren +Rp2.000
+Roti bakar cokelat keju spesial
+  1 x Rp22.500                          Rp22.500
+------------------------------------------------
+Subtotal                                Rp62.500
+Diskon                                  -Rp2.500
+Pajak                                    Rp6.600
+------------------------------------------------
+TOTAL                                   Rp66.600
+Tunai                                   Rp70.000
+Kembalian                                Rp3.400
+------------------------------------------------
+        Terima kasih, sampai jumpa lagi!
+
+[QR https://example.test/r/abc123]
+
+
+
+[POTONG]"
+`;
+
+exports[`receipt snapshots 80 mm bytes and preview do not change silently 2`] = `"1b 40 1b 61 01 1b 45 01 57 61 72 75 6e 67 20 4b 6f 70 69 20 43 6f 6e 74 6f 68 0a 1b 45 00 1b 61 00 1b 61 01 4f 75 74 6c 65 74 20 50 75 73 61 74 0a 1b 61 00 1b 61 01 4a 6c 2e 20 43 6f 6e 74 6f 68 20 4e 6f 2e 20 31 2c 20 4a 61 6b 61 72 74 61 0a 1b 61 00 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 0a 4e 6f 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 53 2d 30 30 34 32 0a 54 61 6e 67 67 61 6c 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 32 30 32 36 2d 31 32 2d 30 38 20 31 34 3a 30 35 0a 4b 61 73 69 72 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 41 6e 69 0a 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 0a 4b 6f 70 69 20 73 75 73 75 0a 20 20 32 20 78 20 52 70 31 38 2e 30 30 30 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 52 70 34 30 2e 30 30 30 0a 20 20 2b 20 45 73 20 62 61 74 75 0a 20 20 2b 20 47 75 6c 61 20 61 72 65 6e 20 2b 52 70 32 2e 30 30 30 0a 52 6f 74 69 20 62 61 6b 61 72 20 63 6f 6b 65 6c 61 74 20 6b 65 6a 75 20 73 70 65 73 69 61 6c 0a 20 20 31 20 78 20 52 70 32 32 2e 35 30 30 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 52 70 32 32 2e 35 30 30 0a 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 0a 53 75 62 74 6f 74 61 6c 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 52 70 36 32 2e 35 30 30 0a 44 69 73 6b 6f 6e 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 2d 52 70 32 2e 35 30 30 0a 50 61 6a 61 6b 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 52 70 36 2e 36 30 30 0a 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 0a 1b 45 01 54 4f 54 41 4c 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 52 70 36 36 2e 36 30 30 0a 1b 45 00 54 75 6e 61 69 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 52 70 37 30 2e 30 30 30 0a 4b 65 6d 62 61 6c 69 61 6e 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 52 70 33 2e 34 30 30 0a 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 0a 1b 61 01 54 65 72 69 6d 61 20 6b 61 73 69 68 2c 20 73 61 6d 70 61 69 20 6a 75 6d 70 61 20 6c 61 67 69 21 0a 1b 61 00 0a 1b 61 01 1d 28 6b 04 00 31 41 32 00 1d 28 6b 03 00 31 43 06 1d 28 6b 03 00 31 45 31 1d 28 6b 20 00 31 50 30 68 74 74 70 73 3a 2f 2f 65 78 61 6d 70 6c 65 2e 74 65 73 74 2f 72 2f 61 62 63 31 32 33 1d 28 6b 03 00 31 51 30 1b 61 00 1b 64 03 1d 56 00"`;
+
+exports[`advanced options (PAR-19) total quantity is printed before the subtotal 1`] = `
+"               Warung Kopi Contoh
+                  Outlet Pusat
+           Jl. Contoh No. 1, Jakarta
+------------------------------------------------
+No                                        S-0042
+Tanggal                         2026-12-08 14:05
+Kasir                                        Ani
+------------------------------------------------
+Kopi susu
+  2 x Rp18.000                          Rp40.000
+  + Es batu
+  + Gula aren +Rp2.000
+Roti bakar cokelat keju spesial
+  1 x Rp22.500                          Rp22.500
+------------------------------------------------
+Total qty                                      3
+Subtotal                                Rp62.500
+Diskon                                  -Rp2.500
+Pajak                                    Rp6.600
+------------------------------------------------
+TOTAL                                   Rp66.600
+Tunai                                   Rp70.000
+Kembalian                                Rp3.400
+------------------------------------------------
+        Terima kasih, sampai jumpa lagi!
+
+[QR https://example.test/r/abc123]
+
+
+
+[POTONG]"
+`;
+
+exports[`advanced options (PAR-19) the customer address sits under the name and wraps to the paper 1`] = `
+"       Warung Kopi Contoh
+          Outlet Pusat
+   Jl. Contoh No. 1, Jakarta
+--------------------------------
+No                        S-0042
+Tanggal         2026-12-08 14:05
+Kasir                        Ani
+Pelanggan                Bu Sari
+  Jl. Melati Raya No. 17 RT 03
+  RW 04, Bandung
+--------------------------------
+Kopi susu
+  2 x Rp18.000          Rp40.000
+  + Es batu
+  + Gula aren +Rp2.000
+Roti bakar cokelat keju spesial
+  1 x Rp22.500          Rp22.500
+--------------------------------
+Subtotal                Rp62.500
+Diskon                  -Rp2.500
+Pajak                    Rp6.600
+--------------------------------
+TOTAL                   Rp66.600
+Tunai                   Rp70.000
+Kembalian                Rp3.400
+--------------------------------
+Terima kasih, sampai jumpa lagi!
+
+[QR https://example.test/r/abc123]
+
+
+
+[POTONG]"
+`;
+
+exports[`advanced options (PAR-19) the signature box follows the notes 1`] = `
+"       Warung Kopi Contoh
+          Outlet Pusat
+   Jl. Contoh No. 1, Jakarta
+--------------------------------
+No                        S-0042
+Tanggal         2026-12-08 14:05
+Kasir                        Ani
+--------------------------------
+Kopi susu
+  2 x Rp18.000          Rp40.000
+  + Es batu
+  + Gula aren +Rp2.000
+Roti bakar cokelat keju spesial
+  1 x Rp22.500          Rp22.500
+--------------------------------
+Subtotal                Rp62.500
+Diskon                  -Rp2.500
+Pajak                    Rp6.600
+--------------------------------
+TOTAL                   Rp66.600
+Tunai                   Rp70.000
+Kembalian                Rp3.400
+Jatuh tempo           2026-12-17
+
+Tanda tangan,
+
+
+--------------------
+--------------------------------
+Terima kasih, sampai jumpa lagi!
+
+[QR https://example.test/r/abc123]
+
+
+
+[POTONG]"
+`;

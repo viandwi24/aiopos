@@ -1,0 +1,41 @@
+{
+  "id": "V8",
+  "description": "Pembayaran campuran (CORE-19): Rp 20.000 tunai lalu Rp 59.920 non-tunai melunasi Rp 79.920 (pesanan V1)",
+  "input": {
+    "lines": [
+      { "unit_price": 22000, "qty_milli": 2000 },
+      { "unit_price": 28000, "qty_milli": 1000 }
+    ],
+    "tax_rate_bp": 1100,
+    "tax_inclusive": false
+  },
+  "expected": {
+    "lines": [
+      { "gross": 44000, "line_discount": 0, "order_discount_alloc": 0, "net": 44000 },
+      { "gross": 28000, "line_discount": 0, "order_discount_alloc": 0, "net": 28000 }
+    ],
+    "subtotal": 72000,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 7920,
+    "rounding": 0,
+    "total": 79920
+  },
+  "settlement": {
+    "tenders": [
+      { "kind": "cash", "tendered": 20000 },
+      { "kind": "other", "tendered": 59920 }
+    ],
+    "expected": {
+      "payments": [
+        { "amount": 20000, "change_due": 0 },
+        { "amount": 59920, "change_due": 0 }
+      ],
+      "paid": 79920,
+      "remaining": 0,
+      "excess": 0,
+      "change_total": 0
+    }
+  }
+}

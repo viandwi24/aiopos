@@ -1,0 +1,62 @@
+# CI for Gitea Actions (act_runner). Runs on every PR and on main.
+# No `uses:` steps: nothing is pulled from GitHub Actions and no GitHub token is needed.
+# Same steps as `bun run ci` locally. Rationale: docs/engineering/ci-cd-and-environments.md.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BUN_VERSION: "1.4.5"
+  GO_VERSION: "1.25.5"
+jobs:
+  check:
+    # Needs a runner with a Docker-based label (for the Postgres service) and git, curl, unzip, tar.
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_USER: pos
+          POSTGRES_PASSWORD: pos
+          POSTGRES_DB: pos
+        options: --health-cmd "pg_isready -U pos -d pos" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      CI: "true"
+      # The service container is reachable by its name from the job container.
+      DATABASE_URL: postgres://pos:pos@db:5432/pos?sslmode=disable
+      PR_TITLE: ${{ github.event.pull_request.title }}
+      GITEA_JOB_TOKEN: ${{ github.token }}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout (full history for commitlint and gitleaks)
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
+          git -c "http.extraHeader=Authorization: token ${GITEA_JOB_TOKEN}" fetch -q origin \
+            "+${{ github.ref }}:refs/remotes/origin/ci-head" "+refs/heads/main:refs/remotes/origin/main"
+          git checkout -q --detach refs/remotes/origin/ci-head
+      - name: Install Bun and Go
+        run: |
+          set -eu
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL -o /tmp/bun.zip "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64.zip"
+          unzip -q -o /tmp/bun.zip -d /tmp/bun
+          install /tmp/bun/bun-linux-x64/bun "$HOME/.local/bin/bun"
+          ln -sf bun "$HOME/.local/bin/bunx"
+          curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -xz -C "$HOME/.local"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/go/bin" >> "$GITHUB_PATH"
+      - name: Install dependencies, gitleaks and sqlc
+        run: |
+          bun --version && go version
+          bun install --frozen-lockfile
+          bun run tools:gitleaks
+          bun run tools:sqlc
+          echo "$PWD/.tools/bin" >> "$GITHUB_PATH"
+      - name: ci (commitlint, gen, Biome, check, gitleaks)
+        run: bun run ci

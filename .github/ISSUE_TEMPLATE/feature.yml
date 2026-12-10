@@ -1,0 +1,21 @@
+name: Usulan fitur
+description: Kebutuhan baru atau perubahan perilaku
+labels: [feature]
+body:
+  - type: textarea
+    id: who
+    attributes: { label: Siapa yang memakai, description: "Pemilik warung, kasir, supervisor, ... Sebut jenis usaha." }
+    validations: { required: true }
+  - type: textarea
+    id: problem
+    attributes: { label: Masalahnya, description: Apa yang sekarang sulit atau tidak mungkin }
+    validations: { required: true }
+  - type: textarea
+    id: evidence
+    attributes: { label: Bukti, description: "Kutipan pengguna, data, atau pesaing yang sudah punya" }
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Inti atau modul?
+      description: Lihat docs/architecture/module-system.md
+      options: ["Belum tahu", "Kasir inti", "Modul", "Paket atau harga"]

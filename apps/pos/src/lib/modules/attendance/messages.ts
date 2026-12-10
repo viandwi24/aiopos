@@ -1,0 +1,28 @@
+// The attendance module owns its words, so they live in its chunk and not in the cashier's main bundle.
+export const attendanceMessages = {
+  nav: "Absen",
+  title: "Absen masuk dan pulang",
+  close: "Tutup",
+  noSession: "Masuk dengan PIN dulu untuk absen.",
+  statusOut: "Belum masuk",
+  statusIn: "Masuk sejak {at}",
+  statusBreak: "Istirahat sejak {at}",
+  lastOut: "Pulang terakhir {at}",
+  shift: "Jadwal hari ini {start}-{end}",
+  noShift: "Tidak ada jadwal hari ini",
+  clockIn: "Absen masuk",
+  clockOut: "Absen pulang",
+  breakStart: "Mulai istirahat",
+  breakEnd: "Selesai istirahat",
+  doneIn: "Masuk tercatat {at}.",
+  doneOut: "Pulang tercatat {at}.",
+  doneBreakStart: "Istirahat dimulai {at}.",
+  doneBreakEnd: "Istirahat selesai {at}.",
+  failed: "Absen belum tercatat. Coba lagi.",
+  offlineNote: "Tersimpan di tablet, dikirim saat tersambung.",
+  whoIsIn: "Sedang masuk",
+  nobodyIn: "Belum ada yang masuk.",
+  onBreak: "istirahat",
+  locationNote:
+    "Tablet mengukur jarak ke outlet bila kamu mengizinkan lokasi. Koordinatmu tidak dikirim dan tidak disimpan, hanya jaraknya.",
+} as const;

@@ -1,0 +1,100 @@
+{
+  "id": "V14",
+  "description": "Split per item dengan pembulatan ke atas Rp1.000: selisih Rp-2.000 dibagi ke semua anak berbobot totalnya (ADR 0022): 1.538 + 154 + 154 + 154, tidak ada anak negatif; dan split yang tidak sah",
+  "input": {
+    "lines": [
+      { "unit_price": 10000, "qty_milli": 1000 },
+      { "unit_price": 100, "qty_milli": 1000 },
+      { "unit_price": 100, "qty_milli": 1000 },
+      { "unit_price": 100, "qty_milli": 1000 }
+    ],
+    "tax_rate_bp": 0,
+    "rounding_mode": "up",
+    "rounding_unit": 1000
+  },
+  "expected": {
+    "lines": [
+      { "gross": 10000, "line_discount": 0, "order_discount_alloc": 0, "net": 10000 },
+      { "gross": 100, "line_discount": 0, "order_discount_alloc": 0, "net": 100 },
+      { "gross": 100, "line_discount": 0, "order_discount_alloc": 0, "net": 100 },
+      { "gross": 100, "line_discount": 0, "order_discount_alloc": 0, "net": 100 }
+    ],
+    "subtotal": 10300,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 0,
+    "rounding": 700,
+    "total": 11000
+  },
+  "split_items": {
+    "parts": [
+      { "lines": [{ "line": 0, "qty_milli": 1000 }] },
+      { "lines": [{ "line": 1, "qty_milli": 1000 }] },
+      { "lines": [{ "line": 2, "qty_milli": 1000 }] },
+      { "lines": [{ "line": 3, "qty_milli": 1000 }] }
+    ],
+    "children": [
+      {
+        "rounding_adjust": -1538,
+        "expected": {
+          "lines": [{ "gross": 10000, "line_discount": 0, "order_discount_alloc": 0, "net": 10000 }],
+          "subtotal": 10000,
+          "discount_total": 0,
+          "order_discount": 0,
+          "service_charge_total": 0,
+          "tax_total": 0,
+          "rounding": -1538,
+          "total": 8462
+        }
+      },
+      {
+        "rounding_adjust": -154,
+        "expected": {
+          "lines": [{ "gross": 100, "line_discount": 0, "order_discount_alloc": 0, "net": 100 }],
+          "subtotal": 100,
+          "discount_total": 0,
+          "order_discount": 0,
+          "service_charge_total": 0,
+          "tax_total": 0,
+          "rounding": 746,
+          "total": 846
+        }
+      },
+      {
+        "rounding_adjust": -154,
+        "expected": {
+          "lines": [{ "gross": 100, "line_discount": 0, "order_discount_alloc": 0, "net": 100 }],
+          "subtotal": 100,
+          "discount_total": 0,
+          "order_discount": 0,
+          "service_charge_total": 0,
+          "tax_total": 0,
+          "rounding": 746,
+          "total": 846
+        }
+      },
+      {
+        "rounding_adjust": -154,
+        "expected": {
+          "lines": [{ "gross": 100, "line_discount": 0, "order_discount_alloc": 0, "net": 100 }],
+          "subtotal": 100,
+          "discount_total": 0,
+          "order_discount": 0,
+          "service_charge_total": 0,
+          "tax_total": 0,
+          "rounding": 746,
+          "total": 846
+        }
+      }
+    ]
+  },
+  "split_checks": [
+    { "parts": [{ "lines": [{ "line": 0, "qty_milli": 1000 }, { "line": 1, "qty_milli": 1000 }, { "line": 2, "qty_milli": 1000 }, { "line": 3, "qty_milli": 1000 }] }], "code": "too_few_parts" },
+    { "parts": [{ "lines": [{ "line": 0, "qty_milli": 1000 }] }, { "lines": [] }], "code": "empty_part" },
+    { "parts": [{ "lines": [{ "line": 0, "qty_milli": 1000 }] }, { "lines": [{ "line": 4, "qty_milli": 1000 }] }], "code": "bad_line" },
+    { "parts": [{ "lines": [{ "line": 0, "qty_milli": 1000 }] }, { "lines": [{ "line": 1, "qty_milli": 1000 }, { "line": 2, "qty_milli": 1000 }] }], "code": "not_all_assigned" },
+    { "parts": [{ "lines": [{ "line": 0, "qty_milli": 500 }, { "line": 1, "qty_milli": 1000 }] }, { "lines": [{ "line": 0, "qty_milli": 500 }, { "line": 2, "qty_milli": 1000 }, { "line": 3, "qty_milli": 1000 }] }], "code": "fraction" },
+    { "parts": [{ "lines": [{ "line": 0, "qty_milli": 1000 }, { "line": 1, "qty_milli": 1000 }] }, { "lines": [{ "line": 2, "qty_milli": 1000 }, { "line": 3, "qty_milli": 1000 }] }], "code": "" }
+  ]
+}

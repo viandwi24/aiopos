@@ -1,0 +1,136 @@
+# Nightly jobs for Gitea Actions (act_runner): the long sync simulation (US-145), the performance
+# measurements (US-161) and a dependency audit (US-162). No runner exists yet (see ci.yml); until one does,
+# run the same commands by hand (docs/engineering/testing-strategy.md, "Simulasi sinkron panjang").
+# No `uses:` steps, same rules as ci.yml (docs/engineering/ci-cd-and-environments.md).
+name: nightly
+on:
+  schedule:
+    - cron: "0 19 * * *" # 02:00 WIB
+  workflow_dispatch:
+env:
+  BUN_VERSION: "1.4.5"
+  GO_VERSION: "1.25.5"
+jobs:
+  sync-simulation:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_USER: pos
+          POSTGRES_PASSWORD: pos
+          POSTGRES_DB: pos
+        options: --health-cmd "pg_isready -U pos -d pos" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      CI: "true"
+      DATABASE_URL: postgres://pos:pos@db:5432/pos?sslmode=disable
+      GITEA_JOB_TOKEN: ${{ github.token }}
+      # Eight tablets, 1500 sales each, plus the shared receipt numbers and open bills of the harness.
+      SYNC_NIGHTLY_DEVICES: "8"
+      SYNC_NIGHTLY_ORDERS: "1500"
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
+          git -c "http.extraHeader=Authorization: token ${GITEA_JOB_TOKEN}" fetch -q --depth 1 origin "+${{ github.ref }}:refs/remotes/origin/ci-head"
+          git checkout -q --detach refs/remotes/origin/ci-head
+      - name: Install Go
+        run: |
+          set -eu
+          mkdir -p "$HOME/.local"
+          curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -xz -C "$HOME/.local"
+          echo "$HOME/.local/go/bin" >> "$GITHUB_PATH"
+      - name: Long sync simulation (virtual tablets, real handlers, real Postgres)
+        # Prints the seed first. A failure is replayed with SYNC_NIGHTLY_SEED=<seed>.
+        run: |
+          set -eu
+          cd apps/api
+          go test -count=1 -tags 'integration nightly' -run 'TestNightlySyncConvergence' -timeout 50m -v ./cmd/api
+      - name: Sync simulation with the 3G link model, 500 sales on two tablets (NFR-05)
+        run: |
+          set -eu
+          cd apps/api
+          go test -count=1 -tags integration -run 'TestSyncSimulation' -timeout 20m -v ./internal/syncsim
+
+  performance:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_USER: pos
+          POSTGRES_PASSWORD: pos
+          POSTGRES_DB: pos
+        options: --health-cmd "pg_isready -U pos -d pos" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      CI: "true"
+      DATABASE_URL: postgres://pos:pos@db:5432/pos?sslmode=disable
+      GITEA_JOB_TOKEN: ${{ github.token }}
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
+          git -c "http.extraHeader=Authorization: token ${GITEA_JOB_TOKEN}" fetch -q --depth 1 origin "+${{ github.ref }}:refs/remotes/origin/ci-head"
+          git checkout -q --detach refs/remotes/origin/ci-head
+      - name: Install Bun and Go
+        run: |
+          set -eu
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL -o /tmp/bun.zip "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64.zip"
+          unzip -q -o /tmp/bun.zip -d /tmp/bun
+          install /tmp/bun/bun-linux-x64/bun "$HOME/.local/bin/bun"
+          curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -xz -C "$HOME/.local"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/go/bin" >> "$GITHUB_PATH"
+      - name: Server measurements (sync push and pull, reports on 100 businesses x 10.000 orders)
+        run: |
+          set -eu
+          cd apps/api
+          go test -count=1 -tags 'integration perf' -run 'TestPerfServer' -timeout 80m -v ./cmd/api
+      - name: Cart and checkout cost (NFR-01, NFR-02 compute and save)
+        run: |
+          set -eu
+          bun install --frozen-lockfile
+          cd apps/pos
+          bun src/lib/cashier/perf.bench.ts
+
+  dependency-audit:
+    # Advisory: a finding is read by a person the next morning, it does not block a merge.
+    runs-on: ubuntu-latest
+    env:
+      GITEA_JOB_TOKEN: ${{ github.token }}
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
+          git -c "http.extraHeader=Authorization: token ${GITEA_JOB_TOKEN}" fetch -q --depth 1 origin "+${{ github.ref }}:refs/remotes/origin/ci-head"
+          git checkout -q --detach refs/remotes/origin/ci-head
+      - name: Install Bun and Go
+        run: |
+          set -eu
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL -o /tmp/bun.zip "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64.zip"
+          unzip -q -o /tmp/bun.zip -d /tmp/bun
+          install /tmp/bun/bun-linux-x64/bun "$HOME/.local/bin/bun"
+          curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -xz -C "$HOME/.local"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/go/bin" >> "$GITHUB_PATH"
+      - name: JavaScript dependencies (bun audit)
+        run: |
+          set -eu
+          bun install --frozen-lockfile
+          bun audit
+      - name: Go standard library and module vulnerabilities (govulncheck, pinned)
+        run: |
+          set -eu
+          cd apps/api
+          go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...

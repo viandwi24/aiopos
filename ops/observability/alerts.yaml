@@ -1,0 +1,135 @@
+# Peringatan Prometheus untuk API POS. Sumber angka: docs/engineering/observability.md bagian 3 dan 6.
+# Metrik berasal dari GET /metrics (apps/api/internal/platform/metrics, apps/api/internal/http/metrics.go).
+# Cara pakai: tambahkan berkas ini ke `rule_files` Prometheus (atau `promtool check rules alerts.yaml`
+# untuk memeriksa). Penerima peringatan (Alertmanager) dan jadwal siaga ada di
+# docs/engineering/incident-runbook.md; setiap peringatan menunjuk bagian runbook-nya lewat `runbook`.
+#
+# Rute SSE (GET /v1/stream) dikeluarkan dari hitungan latensi: koneksinya memang hidup lama.
+# Peringatan yang belum bisa ditulis karena datanya belum diukur ada di bagian bawah, sebagai komentar.
+groups:
+  - name: pos-api
+    rules:
+      - alert: ApiP95LatencyHigh
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(pos_http_request_duration_seconds_bucket{route!="GET /v1/stream"}[5m]))) > 0.5
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "p95 latensi API di atas 500 ms selama 5 menit"
+          runbook: "docs/engineering/incident-runbook.md#api-lambat-atau-error"
+
+      - alert: Api5xxRateHigh
+        expr: |
+          sum(rate(pos_http_requests_total{status="5xx"}[5m]))
+            / sum(rate(pos_http_requests_total[5m])) > 0.01
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "Lebih dari 1% permintaan API menjawab 5xx selama 5 menit"
+          runbook: "docs/engineering/incident-runbook.md#api-lambat-atau-error"
+
+      - alert: ApiDown
+        # Butuh blackbox exporter yang memeriksa GET /healthz dari luar (SLO ketersediaan 99,5% per bulan).
+        expr: probe_success{job="pos-api-healthz"} == 0
+        for: 2m
+        labels: { severity: page }
+        annotations:
+          summary: "GET /healthz tidak menjawab selama 2 menit"
+          runbook: "docs/engineering/incident-runbook.md#api-mati"
+
+      - alert: OutboxBacklog
+        expr: pos_outbox_unpublished > 1000 or pos_outbox_oldest_age_seconds > 300
+        for: 2m
+        labels: { severity: page }
+        annotations:
+          summary: "Outbox belum terbit: lebih dari 1.000 kejadian atau yang tertua lebih dari 5 menit"
+          runbook: "docs/engineering/incident-runbook.md#outbox-menumpuk"
+
+      - alert: OutboxUnknown
+        # Nilai -1 berarti pemindaian outbox gagal (database tidak terjangkau atau terlalu lambat).
+        expr: pos_outbox_unpublished < 0
+        for: 5m
+        labels: { severity: warn }
+        annotations:
+          summary: "Jumlah outbox tidak bisa dibaca selama 5 menit"
+          runbook: "docs/engineering/incident-runbook.md#database-bermasalah"
+
+      - alert: DbPoolNearlyFull
+        expr: pos_db_pool_acquired_conns / pos_db_pool_max_conns > 0.9
+        for: 5m
+        labels: { severity: warn }
+        annotations:
+          summary: "Kolam koneksi database terpakai lebih dari 90% selama 5 menit"
+          runbook: "docs/engineering/incident-runbook.md#database-bermasalah"
+
+  - name: pos-sync
+    rules:
+      - alert: SyncRejectedRateHigh
+        expr: |
+          sum(increase(pos_sync_mutations_total{outcome="rejected"}[1h]))
+            / sum(increase(pos_sync_mutations_total[1h])) > 0.001
+        for: 10m
+        labels: { severity: warn }
+        annotations:
+          summary: "Mutasi ditolak lebih dari 0,1% dalam satu jam"
+          description: "Lihat pos_sync_mutation_codes_total{outcome=\"rejected\"} per kode untuk penyebabnya."
+          runbook: "docs/engineering/incident-runbook.md#sinkron-bermasalah"
+
+      - alert: SyncTotalMismatch
+        # Server menghitung ulang total pesanan; selisih berarti bug perhitungan uang di aplikasi atau server.
+        expr: sum(increase(pos_sync_mutation_codes_total{code="total_mismatch"}[24h])) > 0
+        labels: { severity: page }
+        annotations:
+          summary: "Ada pesanan dengan total_mismatch dalam 24 jam terakhir"
+          runbook: "docs/engineering/incident-runbook.md#total-tidak-cocok"
+
+      - alert: SyncLagMedianHigh
+        expr: |
+          histogram_quantile(0.5,
+            sum by (le) (rate(pos_sync_mutation_lag_seconds_bucket[1h]))) > 600
+        for: 15m
+        labels: { severity: warn }
+        annotations:
+          summary: "Median selisih created_at dan penerimaan lebih dari 10 menit (jam perangkat salah atau sinkron tertunda)"
+          runbook: "docs/engineering/incident-runbook.md#sinkron-bermasalah"
+
+      - alert: DeviceOutboxBacklog
+        # Heartbeat melaporkan lebih dari 500 mutasi tertunda (histogram tidak menyimpan perangkat mana;
+        # daftar perangkat di admin /admin/perangkat menunjukkannya).
+        expr: |
+          sum(increase(pos_device_outbox_pending_count[30m]))
+            - sum(increase(pos_device_outbox_pending_bucket{le="500"}[30m])) > 0
+        labels: { severity: warn }
+        annotations:
+          summary: "Ada perangkat yang melaporkan lebih dari 500 mutasi tertunda"
+          runbook: "docs/engineering/incident-runbook.md#sinkron-bermasalah"
+
+  - name: pos-payments
+    rules:
+      - alert: QrisCreateSlow
+        # Waktu menjawab POST /v1/payment-intents, yang termasuk panggilan ke penyedia (target p95 3 detik).
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(pos_http_request_duration_seconds_bucket{route="POST /v1/payment-intents"}[10m]))) > 3
+        for: 10m
+        labels: { severity: warn }
+        annotations:
+          summary: "p95 pembuatan tagihan QRIS di atas 3 detik"
+          runbook: "docs/engineering/incident-runbook.md#qris-bermasalah"
+
+      - alert: PaymentWebhookErrors
+        expr: |
+          sum(rate(pos_http_requests_total{route="POST /v1/webhooks/payments/{provider}",status=~"4xx|5xx"}[10m])) > 0.1
+        for: 10m
+        labels: { severity: warn }
+        annotations:
+          summary: "Webhook pembayaran sering ditolak atau gagal (tanda tangan salah atau penyedia berubah)"
+          runbook: "docs/engineering/incident-runbook.md#qris-bermasalah"
+
+# Belum bisa dibuat karena angkanya belum diukur (lihat docs/qa/security-review-2026-12.md, "Butir terbuka"
+# dan docs/engineering/incident-runbook.md, "Yang belum terpantau"):
+#   - Perangkat tidak terlihat > 24 jam saat jam buka: butuh eksportir per perangkat dari tabel devices.
+#   - Kegagalan cetak > 20% per perangkat per jam: heartbeat belum membawa status printer.
+#   - Pembayaran yatim naik tajam: belum ada penghitung; ada di layar /admin/pembayaran.
+#   - Waktu sampai webhook > 30 detik: butuh waktu pembuatan tagihan dan waktu webhook dalam satu metrik.

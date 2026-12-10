@@ -1,0 +1,17 @@
+{
+  "name": "@pos/api",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Go server. This file only lets Bun and Turborepo run Go commands; Go has no npm dependencies.",
+  "scripts": {
+    "dev": "go run ./cmd/api",
+    "build": "go build -trimpath -ldflags \"-s -w\" -o dist/api ./cmd/api",
+    "check": "bun scripts/check.ts",
+    "gen": "bun scripts/gen.ts",
+    "seed": "go run ./cmd/seed",
+    "seed:reset": "go run ./cmd/seed reset",
+    "test": "go test ./...",
+    "test:integration": "go test -tags=integration -count=1 ./...",
+    "test:race": "bun scripts/test-race.ts"
+  }
+}

@@ -1,0 +1,180 @@
+# Staging stack for Dokploy (project lunar-axel-apps), built from this repo on every merge to main.
+# Compose path in Dokploy: deploy/staging/compose.yaml. No host ports are published; Dokploy's
+# domain settings route each domain to a service and its internal port (see deploy/README.md).
+# Values come from the Dokploy environment of the app, never from this repo.
+#
+# Always on: db, api.  web and pos are off until their apps exist (profile "web"); turn them on by
+# setting COMPOSE_PROFILES=web in the Dokploy environment.
+# seed: one-off demo data, profile "seed" (see the seed service below).
+name: pos-staging
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pos
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the Dokploy environment}
+      POSTGRES_DB: pos
+    # PostgreSQL 18 images keep data under /var/lib/postgresql/18/docker; mount the parent.
+    volumes: ["pgdata:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pos -d pos"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+      args:
+        VERSION: ${APP_VERSION:-staging}
+        COMMIT: ${GIT_COMMIT:-unknown}
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PORT: "8080"
+      APP_ENV: staging
+      DATABASE_URL: postgres://pos:${POSTGRES_PASSWORD}@db:5432/pos?sslmode=disable
+      DATABASE_APP_ROLE: pos_app
+      # The API applies pending migrations at start (contract for #8; forward-only, expand first).
+      MIGRATE_ON_START: "true"
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL (public https URL of the api)}
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET (32+ random bytes)}
+      OTP_FIXED_CODE: ${OTP_FIXED_CODE:?set OTP_FIXED_CODE in Dokploy (mock OTP code for staging)}
+      # Origins of the admin and cashier web apps (comma separated, exact). Empty: browsers on other hosts are refused.
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      # Client address for the pairing attempt limit. Public path: Cloudflare, cloudflared, Traefik, API.
+      # Cloudflare writes the client into X-Forwarded-For and Traefik appends the cloudflared address,
+      # so the client is the 2nd entry from the right. CLIENT_IP_HEADER stays empty here: Traefik is
+      # also open on the LAN, where anyone can send CF-Connecting-IP themselves. Set it only for a
+      # deploy whose origin cannot be reached except through that proxy (deploy/README.md).
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-}
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-2}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      OTP_MODE: ${OTP_MODE:-}
+      # Mock providers so testers can try QRIS, billing, online orders, broadcast, marketplace and
+      # outgoing webhooks on staging. Empty values mean "off" (provider none); values live in Dokploy only.
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-}
+      PAYMENT_MOCK_WEBHOOK_SECRET: ${PAYMENT_MOCK_WEBHOOK_SECRET:-}
+      PAYMENT_MOCK2_ENABLED: ${PAYMENT_MOCK2_ENABLED:-}
+      PAYMENT_MOCK2_WEBHOOK_SECRET: ${PAYMENT_MOCK2_WEBHOOK_SECRET:-}
+      PAYMENT_INTENT_TTL: ${PAYMENT_INTENT_TTL:-}
+      PAYMENT_ORPHAN_AFTER: ${PAYMENT_ORPHAN_AFTER:-}
+      BILLING_PROVIDER: ${BILLING_PROVIDER:-}
+      BILLING_MOCK_WEBHOOK_SECRET: ${BILLING_MOCK_WEBHOOK_SECRET:-}
+      BILLING_ENFORCE: ${BILLING_ENFORCE:-false}
+      FREE_PLAN_MAX_OUTLETS: ${FREE_PLAN_MAX_OUTLETS:-}
+      MAX_BUSINESSES_PER_ACCOUNT: ${MAX_BUSINESSES_PER_ACCOUNT:-}
+      DEVICE_IDLE_DAYS: ${DEVICE_IDLE_DAYS:-}
+      SYNC_FUTURE_TOLERANCE: ${SYNC_FUTURE_TOLERANCE:-}
+      ONLINE_ORDERS_PROVIDER: ${ONLINE_ORDERS_PROVIDER:-}
+      ONLINE_ORDERS_MOCK_WEBHOOK_SECRET: ${ONLINE_ORDERS_MOCK_WEBHOOK_SECRET:-}
+      BROADCAST_PROVIDER: ${BROADCAST_PROVIDER:-}
+      BROADCAST_MOCK_WEBHOOK_SECRET: ${BROADCAST_MOCK_WEBHOOK_SECRET:-}
+      BROADCAST_WEB_BASE_URL: ${BROADCAST_WEB_BASE_URL:-}
+      BROADCAST_TOKEN_SECRET: ${BROADCAST_TOKEN_SECRET:-}
+      BROADCAST_TOKEN_KEY_ID: ${BROADCAST_TOKEN_KEY_ID:-}
+      BROADCAST_TOKEN_OLD_KEYS: ${BROADCAST_TOKEN_OLD_KEYS:-}
+      MARKETPLACE_PROVIDER: ${MARKETPLACE_PROVIDER:-}
+      MARKETPLACE_MOCK_WEBHOOK_SECRET: ${MARKETPLACE_MOCK_WEBHOOK_SECRET:-}
+      SHIPPING_PROVIDER: ${SHIPPING_PROVIDER:-}
+      SHIPPING_MOCK_WEBHOOK_SECRET: ${SHIPPING_MOCK_WEBHOOK_SECRET:-}
+      # Pembaca faktur (PAR-22): `mock` = hasil bacaan contoh dari isi berkas; kosong atau `none` mematikan unggahan faktur.
+      INVOICE_AI_PROVIDER: ${INVOICE_AI_PROVIDER:-}
+      ACCOUNTING_SYNC_PROVIDER: ${ACCOUNTING_SYNC_PROVIDER:-}
+      ACCOUNTING_SYNC_MOCK_WEBHOOK_SECRET: ${ACCOUNTING_SYNC_MOCK_WEBHOOK_SECRET:-}
+      ACCOUNTING_SYNC_SECRET: ${ACCOUNTING_SYNC_SECRET:-}
+      ACCOUNTING_SYNC_SECRET_KEY_ID: ${ACCOUNTING_SYNC_SECRET_KEY_ID:-}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+      WEBHOOK_SECRET_KEY_ID: ${WEBHOOK_SECRET_KEY_ID:-}
+      WEBHOOK_SECRET_OLD_KEYS: ${WEBHOOK_SECRET_OLD_KEYS:-}
+      DEVICE_ROLE_LIMIT: ${DEVICE_ROLE_LIMIT:-}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+      # Foto produk dan logo (PAR-01): berkas di volume `files`; STORAGE_DRIVER=none mematikan unggahan.
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+      STORAGE_LOCAL_DIR: ${STORAGE_LOCAL_DIR:-/var/lib/pos-files}
+      STORAGE_MAX_BYTES: ${STORAGE_MAX_BYTES:-}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+    volumes: ["files:/var/lib/pos-files"]
+    expose: ["8080"]
+    healthcheck:
+      test: ["CMD", "/healthcheck"]
+      interval: 10s
+      timeout: 4s
+      start_period: 10s
+      retries: 6
+
+  web:
+    profiles: ["web"]
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      args:
+        PUBLIC_API_URL: ${PUBLIC_API_URL:-}
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+    environment:
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-}
+    expose: ["3000"]
+
+  pos:
+    profiles: ["web"]
+    build:
+      context: ../..
+      dockerfile: apps/pos/Dockerfile
+      args:
+        PUBLIC_API_URL: ${PUBLIC_API_URL:-}
+        # Origin of apps/web for digital receipt links (CORE-22).
+        PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-}
+        # 1 = simulated printer + receipt preview in the cashier (no demo catalog). Default off.
+        VITE_POS_PRINTER_SIM: ${VITE_POS_PRINTER_SIM:-}
+        # 1 = hidden /bench/pin PIN speed page for measuring a real tablet (#21). Default off; turn off again after.
+        VITE_POS_BENCH: ${VITE_POS_BENCH:-}
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+    expose: ["8080"]
+
+  # One-off seed of demo data (#44, apps/api/cmd/seed). Off by default: the distroless api image has no
+  # shell, so the seed runs as its own container. Turn on with COMPOSE_PROFILES=web,seed, deploy,
+  # read the seed log, then set COMPOSE_PROFILES back to web. Values come from the Dokploy
+  # environment; there are no defaults for secrets (the seed names any that are missing).
+  # `${VAR:-}` instead of `:?` on purpose: compose interpolates the whole file even when the profile
+  # is off, so a required variable here would break every deploy.
+  seed:
+    profiles: ["seed"]
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+      args:
+        VERSION: ${APP_VERSION:-staging}
+        COMMIT: ${GIT_COMMIT:-unknown}
+    entrypoint: ["/seed"]
+    command: ["${SEED_COMMAND:-apply}"] # apply | reset | wipe
+    restart: "no"
+    depends_on:
+      api: { condition: service_healthy }
+    environment:
+      APP_ENV: staging
+      # Table owner, same role the API uses for migrations (not pos_app).
+      DATABASE_URL: postgres://pos:${POSTGRES_PASSWORD}@db:5432/pos?sslmode=disable
+      SEED_ACCOUNT_PASSWORD: ${SEED_ACCOUNT_PASSWORD:-}
+      SEED_PIN_OWNER: ${SEED_PIN_OWNER:-}
+      SEED_PIN_MANAGER: ${SEED_PIN_MANAGER:-}
+      SEED_PIN_SUPERVISOR: ${SEED_PIN_SUPERVISOR:-}
+      SEED_PIN_CASHIER: ${SEED_PIN_CASHIER:-}
+      SEED_PIN_CASHIER2: ${SEED_PIN_CASHIER2:-}
+      SEED_PIN_CASHIER_INACTIVE: ${SEED_PIN_CASHIER_INACTIVE:-}
+      SEED_DEVICE_TOKEN: ${SEED_DEVICE_TOKEN:-}
+
+volumes:
+  pgdata:
+  files:

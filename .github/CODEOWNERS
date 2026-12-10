@@ -1,0 +1,12 @@
+# Area berisiko butuh tinjauan pemiliknya. Ganti @org/... dengan tim nyata (Q14).
+*                                        @org/engineering
+/apps/api/internal/core/sales/           @org/backend-leads
+/apps/api/internal/core/payments/        @org/backend-leads
+/apps/api/internal/core/sync/            @org/backend-leads
+/packages/contracts/                     @org/backend-leads @org/frontend-leads
+/packages/sync/                          @org/frontend-leads
+/db/migrations/                          @org/backend-leads
+/docs/decisions/                         @org/cto
+/AGENTS.md                               @org/cto
+/.claude/                                @org/cto
+/.github/                                @org/cto

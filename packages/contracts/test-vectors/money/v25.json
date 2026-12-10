@@ -1,0 +1,144 @@
+{
+  "id": "V25",
+  "description": "Harga sudah termasuk pajak 11% dengan biaya persen 5% kena pajak; tiga kali refund sampai penuh: pajak dan biaya dikembalikan per jenis, jumlah refund sama dengan total pesanan (PAR-16)",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 25000,
+        "qty_milli": 2000
+      },
+      {
+        "unit_price": 12000,
+        "qty_milli": 1000
+      }
+    ],
+    "tax_inclusive": true,
+    "tax_rate_bp": 1100,
+    "fees": [
+      {
+        "kind": "percent",
+        "value": 500,
+        "taxable": true
+      }
+    ]
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 50000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 50000
+      },
+      {
+        "gross": 12000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 12000
+      }
+    ],
+    "subtotal": 62000,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 6451,
+    "fee_total": 3100,
+    "fee_lines": [
+      3100
+    ],
+    "rounding": 0,
+    "total": 65100
+  },
+  "refunds": [
+    {
+      "lines": [
+        {
+          "line": 0,
+          "qty_milli": 1000
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 25000,
+            "tax": 2601
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          }
+        ],
+        "lines_amount": 25000,
+        "service_charge": 0,
+        "tax": 2601,
+        "fee_total": 1250,
+        "fee_parts": [
+          1250
+        ],
+        "rounding": 0,
+        "total": 26250,
+        "full": false
+      }
+    },
+    {
+      "lines": [
+        {
+          "line": 1,
+          "qty_milli": 1000
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 0,
+            "tax": 0
+          },
+          {
+            "amount": 12000,
+            "tax": 1249
+          }
+        ],
+        "lines_amount": 12000,
+        "service_charge": 0,
+        "tax": 1249,
+        "fee_total": 600,
+        "fee_parts": [
+          600
+        ],
+        "rounding": 0,
+        "total": 12600,
+        "full": false
+      }
+    },
+    {
+      "lines": [
+        {
+          "line": 0,
+          "qty_milli": 1000
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 25000,
+            "tax": 2601
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          }
+        ],
+        "lines_amount": 25000,
+        "service_charge": 0,
+        "tax": 2601,
+        "fee_total": 1250,
+        "fee_parts": [
+          1250
+        ],
+        "rounding": 0,
+        "total": 26250,
+        "full": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "V2",
+  "description": "Diskon pesanan 10%, layanan 5%, pajak 11% mencakup layanan, pembulatan terdekat Rp 100",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 22000,
+        "qty_milli": 2000
+      },
+      {
+        "unit_price": 28000,
+        "qty_milli": 1000
+      }
+    ],
+    "order_discount": {
+      "kind": "percent",
+      "value": 1000
+    },
+    "service_charge_bp": 500,
+    "service_applies": true,
+    "tax_includes_service": true,
+    "tax_rate_bp": 1100,
+    "tax_inclusive": false,
+    "rounding_mode": "nearest",
+    "rounding_unit": 100
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 44000,
+        "line_discount": 0,
+        "order_discount_alloc": 4400,
+        "net": 39600
+      },
+      {
+        "gross": 28000,
+        "line_discount": 0,
+        "order_discount_alloc": 2800,
+        "net": 25200
+      }
+    ],
+    "subtotal": 72000,
+    "discount_total": 7200,
+    "order_discount": 7200,
+    "service_charge_total": 3240,
+    "tax_total": 7484,
+    "rounding": -24,
+    "total": 75500
+  }
+}

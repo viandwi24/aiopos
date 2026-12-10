@@ -1,0 +1,40 @@
+{
+  "name": "@pos/pos",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Cashier app: static SvelteKit (offline-first PWA now, Capacitor Android later).",
+  "imports": {
+    "#lib": "./src/lib/index.ts",
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "dev": "vite dev --port 5173 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "prepare": "svelte-kit sync || echo ''",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && bun test src",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.5.0",
+    "@pos/config": "workspace:*",
+    "@pos/contracts": "workspace:*",
+    "@pos/sync": "workspace:*",
+    "@pos/ui": "workspace:*",
+    "phosphor-svelte": "^3.1.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.2.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "fake-indexeddb": "^6.2.5",
+    "svelte": "^5.57.3",
+    "svelte-check": "^4.7.8",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8"
+  }
+}

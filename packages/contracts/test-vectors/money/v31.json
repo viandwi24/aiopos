@@ -1,0 +1,192 @@
+{
+  "id": "V31",
+  "description": "Refund sebagian atas pesanan dengan ongkir after_rounding dan biaya persen 5% kena pajak khusus barang bertanda (dua dari tiga baris bertanda), biaya 1% kena pajak, pajak 11%, pembulatan terdekat Rp500: ongkir dan biaya lain kembali proporsional nilai baris yang direfund (bukan hanya di refund penuh), biaya bertanda sebanding nilai baris bertanda, pajak biaya ikut porsi pajak baris; tiga refund sampai penuh menjumlah tepat Rp101.845",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 25000,
+        "qty_milli": 2000,
+        "fee_flag": true
+      },
+      {
+        "unit_price": 18000,
+        "qty_milli": 1000
+      },
+      {
+        "unit_price": 9000,
+        "qty_milli": 1000,
+        "fee_flag": true
+      }
+    ],
+    "tax_rate_bp": 1100,
+    "fees": [
+      {
+        "kind": "percent",
+        "value": 500,
+        "taxable": true,
+        "flag_only": true
+      },
+      {
+        "kind": "amount",
+        "value": 12345,
+        "after_rounding": true
+      },
+      {
+        "kind": "percent",
+        "value": 100,
+        "taxable": true
+      }
+    ],
+    "rounding_mode": "nearest",
+    "rounding_unit": 500
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 50000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 50000
+      },
+      {
+        "gross": 18000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 18000
+      },
+      {
+        "gross": 9000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 9000
+      }
+    ],
+    "subtotal": 77000,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 8879,
+    "fee_total": 16065,
+    "fee_lines": [
+      2950,
+      12345,
+      770
+    ],
+    "rounding": -99,
+    "total": 101845
+  },
+  "refunds": [
+    {
+      "lines": [
+        {
+          "line": 0,
+          "qty_milli": 1000
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 25000,
+            "tax": 2883
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          }
+        ],
+        "lines_amount": 25000,
+        "service_charge": 0,
+        "tax": 2883,
+        "fee_total": 5508,
+        "fee_parts": [
+          1250,
+          4008,
+          250
+        ],
+        "rounding": -32,
+        "total": 33359,
+        "full": false
+      }
+    },
+    {
+      "lines": [
+        {
+          "line": 2,
+          "qty_milli": 1000
+        },
+        {
+          "line": 1,
+          "qty_milli": 1000
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 0,
+            "tax": 0
+          },
+          {
+            "amount": 18000,
+            "tax": 2075
+          },
+          {
+            "amount": 9000,
+            "tax": 1038
+          }
+        ],
+        "lines_amount": 27000,
+        "service_charge": 0,
+        "tax": 3113,
+        "fee_total": 5049,
+        "fee_parts": [
+          450,
+          4329,
+          270
+        ],
+        "rounding": -35,
+        "total": 35127,
+        "full": false
+      }
+    },
+    {
+      "lines": [
+        {
+          "line": 0,
+          "qty_milli": 1000
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 25000,
+            "tax": 2883
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          }
+        ],
+        "lines_amount": 25000,
+        "service_charge": 0,
+        "tax": 2883,
+        "fee_total": 5508,
+        "fee_parts": [
+          1250,
+          4008,
+          250
+        ],
+        "rounding": -32,
+        "total": 33359,
+        "full": true
+      }
+    }
+  ]
+}

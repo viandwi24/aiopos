@@ -1,0 +1,25 @@
+name: Bug
+description: Sesuatu tidak bekerja seperti di spec
+labels: [bug]
+body:
+  - type: input
+    id: feature
+    attributes: { label: ID fitur, description: "CORE-xx jika diketahui", placeholder: CORE-24 }
+  - type: textarea
+    id: steps
+    attributes: { label: Langkah, description: Urutan persis sampai bug terjadi }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: "Yang diharapkan (kutip spec jika ada)" }
+    validations: { required: true }
+  - type: textarea
+    id: actual
+    attributes: { label: Yang terjadi, description: "Tangkapan layar, log, versi aplikasi dari halaman Tentang" }
+    validations: { required: true }
+  - type: dropdown
+    id: money
+    attributes:
+      label: Menyangkut uang, stok, atau data hilang?
+      options: ["Tidak", "Ya (prioritas P0)"]
+    validations: { required: true }

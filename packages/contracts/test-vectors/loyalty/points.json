@@ -1,0 +1,31 @@
+{
+  "id": "L1",
+  "description": "Poin loyalti: perolehan (lantai, pengali tingkat, batas), batas penukaran, dan pemilihan tingkat. Go (apps/api/internal/modules/loyalty) dan TypeScript (packages/contracts/src/loyalty) wajib sama.",
+  "earn": [
+    { "name": "bawaan, Rp125.000 = 12 poin", "total": 125000, "rules": { "earn_amount": 10000, "earn_points": 1 }, "multiplier_bp": 10000, "expected": 12 },
+    { "name": "di bawah satu kelipatan", "total": 9999, "rules": { "earn_amount": 10000, "earn_points": 1 }, "multiplier_bp": 10000, "expected": 0 },
+    { "name": "pengali 1,1x dibulatkan ke bawah (13,2)", "total": 125000, "rules": { "earn_amount": 10000, "earn_points": 1 }, "multiplier_bp": 11000, "expected": 13 },
+    { "name": "Rp5.000 = 2 poin, pengali 1,25x", "total": 123456, "rules": { "earn_amount": 5000, "earn_points": 2 }, "multiplier_bp": 12500, "expected": 60 },
+    { "name": "total nol", "total": 0, "rules": { "earn_amount": 10000, "earn_points": 1 }, "multiplier_bp": 10000, "expected": 0 },
+    { "name": "total negatif", "total": -5, "rules": { "earn_amount": 10000, "earn_points": 1 }, "multiplier_bp": 10000, "expected": 0 },
+    { "name": "pengali di bawah 1x dianggap 1x", "total": 30000, "rules": { "earn_amount": 10000, "earn_points": 1 }, "multiplier_bp": 5000, "expected": 3 },
+    { "name": "batas atas satu pesanan", "total": 1000000000000, "rules": { "earn_amount": 1, "earn_points": 1000000 }, "multiplier_bp": 100000, "expected": 1000000000 }
+  ],
+  "redeem_max": [
+    { "name": "dibatasi 50% subtotal", "balance": 500, "subtotal": 80000, "rules": { "redeem_value": 100, "redeem_min_points": 1, "redeem_max_bp": 5000 }, "expected": 400 },
+    { "name": "dibatasi saldo", "balance": 120, "subtotal": 80000, "rules": { "redeem_value": 100, "redeem_min_points": 1, "redeem_max_bp": 5000 }, "expected": 120 },
+    { "name": "saldo nol", "balance": 0, "subtotal": 80000, "rules": { "redeem_value": 100, "redeem_min_points": 1, "redeem_max_bp": 5000 }, "expected": 0 },
+    { "name": "subtotal terlalu kecil untuk satu poin", "balance": 50, "subtotal": 99, "rules": { "redeem_value": 100, "redeem_min_points": 1, "redeem_max_bp": 5000 }, "expected": 0 },
+    { "name": "di bawah minimum tukar", "balance": 8, "subtotal": 80000, "rules": { "redeem_value": 100, "redeem_min_points": 10, "redeem_max_bp": 5000 }, "expected": 0 },
+    { "name": "nilai poin Rp250, batas 33,33%", "balance": 1000, "subtotal": 100000, "rules": { "redeem_value": 250, "redeem_min_points": 1, "redeem_max_bp": 3333 }, "expected": 133 },
+    { "name": "batas 0% menutup penukaran", "balance": 1000, "subtotal": 100000, "rules": { "redeem_value": 100, "redeem_min_points": 1, "redeem_max_bp": 0 }, "expected": 0 }
+  ],
+  "tiers": [
+    { "name": "belum ada tingkat", "tiers": [], "lifetime": 100, "expected": null },
+    { "name": "belum mencapai tingkat pertama", "tiers": [{ "name": "Perak", "min_points": 500, "earn_multiplier_bp": 11000 }], "lifetime": 100, "expected": null },
+    { "name": "tingkat dasar", "tiers": [{ "name": "Emas", "min_points": 2000, "earn_multiplier_bp": 12500 }, { "name": "Perunggu", "min_points": 0, "earn_multiplier_bp": 10000 }, { "name": "Perak", "min_points": 500, "earn_multiplier_bp": 11000 }], "lifetime": 499, "expected": "Perunggu" },
+    { "name": "tepat di batas Perak", "tiers": [{ "name": "Emas", "min_points": 2000, "earn_multiplier_bp": 12500 }, { "name": "Perunggu", "min_points": 0, "earn_multiplier_bp": 10000 }, { "name": "Perak", "min_points": 500, "earn_multiplier_bp": 11000 }], "lifetime": 500, "expected": "Perak" },
+    { "name": "satu poin di bawah Emas", "tiers": [{ "name": "Emas", "min_points": 2000, "earn_multiplier_bp": 12500 }, { "name": "Perunggu", "min_points": 0, "earn_multiplier_bp": 10000 }, { "name": "Perak", "min_points": 500, "earn_multiplier_bp": 11000 }], "lifetime": 1999, "expected": "Perak" },
+    { "name": "jauh di atas Emas", "tiers": [{ "name": "Emas", "min_points": 2000, "earn_multiplier_bp": 12500 }, { "name": "Perunggu", "min_points": 0, "earn_multiplier_bp": 10000 }, { "name": "Perak", "min_points": 500, "earn_multiplier_bp": 11000 }], "lifetime": 99999, "expected": "Emas" }
+  ]
+}

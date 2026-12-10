@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "include-component-in-tag": true,
+  "tag-separator": "-",
+  "packages": {
+    "apps/api": { "release-type": "go", "component": "api", "package-name": "api" },
+    "apps/pos": { "release-type": "node", "component": "pos", "package-name": "@pos/pos" },
+    "apps/web": { "release-type": "node", "component": "web", "package-name": "@pos/web" }
+  }
+}

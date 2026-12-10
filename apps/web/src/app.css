@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "@pos/ui/tokens.css";
+
+/* Tailwind scans the shared components too, otherwise their classes are missing from the build. */
+@source "../../../packages/ui/src";

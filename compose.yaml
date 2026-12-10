@@ -1,0 +1,18 @@
+# Local development services. `bun run dev` starts db; the API and apps run on the host.
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: pos
+      POSTGRES_PASSWORD: pos
+      POSTGRES_DB: pos
+    ports: ["5432:5432"]
+    # PostgreSQL 18 images keep data under /var/lib/postgresql/18/docker; mount the parent.
+    volumes: ["pgdata:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pos -d pos"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  pgdata:

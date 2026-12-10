@@ -1,0 +1,17 @@
+name: android
+on:
+  push:
+    tags: ["pos-v*"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version-file: package.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - run: bun install --frozen-lockfile
+      - name: Build web assets and Android bundle
+        run: echo "Disambungkan di Sprint 0 bersama spike C12 (docs/decisions/0009-capacitor-android-wrapper.md)"

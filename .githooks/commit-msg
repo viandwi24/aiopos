@@ -1,0 +1,3 @@
+#!/bin/sh
+# Conventional Commits, checked by commitlint.config.ts.
+exec bunx --no-install commitlint --edit "$1"

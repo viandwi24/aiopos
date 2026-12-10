@@ -1,0 +1,45 @@
+{
+  "id": "V6",
+  "description": "Diskon baris persen dan nominal, diskon pesanan nominal dengan sisa alokasi, layanan, pajak belum termasuk, produk bebas pajak, pembulatan ke bawah Rp 500",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 18000,
+        "qty_milli": 3000,
+        "discount": { "kind": "percent", "value": 1500 }
+      },
+      {
+        "unit_price": 12500,
+        "qty_milli": 2000,
+        "discount": { "kind": "amount", "value": 3000 }
+      },
+      {
+        "unit_price": 7000,
+        "qty_milli": 1000,
+        "tax_exempt": true
+      }
+    ],
+    "order_discount": { "kind": "amount", "value": 5000 },
+    "service_charge_bp": 500,
+    "service_applies": true,
+    "tax_includes_service": false,
+    "tax_rate_bp": 1100,
+    "tax_inclusive": false,
+    "rounding_mode": "down",
+    "rounding_unit": 500
+  },
+  "expected": {
+    "lines": [
+      { "gross": 54000, "line_discount": 8100, "order_discount_alloc": 3064, "net": 42836 },
+      { "gross": 25000, "line_discount": 3000, "order_discount_alloc": 1469, "net": 20531 },
+      { "gross": 7000, "line_discount": 0, "order_discount_alloc": 467, "net": 6533 }
+    ],
+    "subtotal": 74900,
+    "discount_total": 16100,
+    "order_discount": 5000,
+    "service_charge_total": 3495,
+    "tax_total": 6970,
+    "rounding": -365,
+    "total": 80000
+  }
+}

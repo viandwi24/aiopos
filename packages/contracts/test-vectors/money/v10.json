@@ -1,0 +1,48 @@
+{
+  "id": "V10",
+  "description": "Diskon tidak membuat baris negatif (nominal di atas bruto dipotong), diskon pesanan hanya ke baris bernilai, dan batas diskon per peran",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 20000,
+        "qty_milli": 1000,
+        "discount": { "kind": "percent", "value": 2000 }
+      },
+      {
+        "unit_price": 30000,
+        "qty_milli": 1000,
+        "discount": { "kind": "amount", "value": 50000 }
+      }
+    ],
+    "order_discount": { "kind": "amount", "value": 10000 },
+    "service_charge_bp": 500,
+    "service_applies": false,
+    "tax_rate_bp": 1100,
+    "tax_inclusive": false
+  },
+  "expected": {
+    "lines": [
+      { "gross": 20000, "line_discount": 4000, "order_discount_alloc": 10000, "net": 6000 },
+      { "gross": 30000, "line_discount": 30000, "order_discount_alloc": 0, "net": 0 }
+    ],
+    "subtotal": 16000,
+    "discount_total": 44000,
+    "order_discount": 10000,
+    "service_charge_total": 0,
+    "tax_total": 660,
+    "rounding": 0,
+    "total": 6660
+  },
+  "discount_checks": [
+    { "discount": { "kind": "percent", "value": 2000 }, "base": 20000, "limit_bp": 2000, "bp": 2000, "within": true },
+    { "discount": { "kind": "percent", "value": 2100 }, "base": 20000, "limit_bp": 2000, "bp": 2100, "within": false },
+    { "discount": { "kind": "percent", "value": 500 }, "base": 20000, "limit_bp": 0, "bp": 500, "within": false },
+    { "discount": { "kind": "percent", "value": 2000 }, "base": 999, "limit_bp": 2000, "bp": 2000, "within": true },
+    { "discount": { "kind": "amount", "value": 10000 }, "base": 16000, "limit_bp": 5000, "bp": 6250, "within": false },
+    { "discount": { "kind": "amount", "value": 10000 }, "base": 16000, "limit_bp": 6250, "bp": 6250, "within": true },
+    { "discount": { "kind": "amount", "value": 50000 }, "base": 30000, "limit_bp": 10000, "bp": 10000, "within": true },
+    { "discount": { "kind": "amount", "value": 50000 }, "base": 30000, "limit_bp": 9999, "bp": 10000, "within": false },
+    { "discount": { "kind": "amount", "value": 1 }, "base": 3, "limit_bp": 3333, "bp": 3334, "within": false },
+    { "discount": { "kind": "amount", "value": 100 }, "base": 0, "limit_bp": 0, "bp": 0, "within": true }
+  ]
+}

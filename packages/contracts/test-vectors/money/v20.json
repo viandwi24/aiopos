@@ -1,0 +1,55 @@
+{
+  "id": "V20",
+  "description": "Dua pajak bernama tanpa majemuk (contoh 10% dan 5%) dihitung dari dasar yang sama, harga belum termasuk pajak (PAR-16)",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 22000,
+        "qty_milli": 2000
+      },
+      {
+        "unit_price": 28000,
+        "qty_milli": 1000
+      }
+    ],
+    "taxes": [
+      {
+        "rate_bp": 1000
+      },
+      {
+        "rate_bp": 500
+      }
+    ]
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 44000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 44000
+      },
+      {
+        "gross": 28000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 28000
+      }
+    ],
+    "subtotal": 72000,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 10800,
+    "tax_lines": [
+      7200,
+      3600
+    ],
+    "tax_bases": [
+      72000,
+      72000
+    ],
+    "rounding": 0,
+    "total": 82800
+  }
+}

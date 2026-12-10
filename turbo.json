@@ -1,0 +1,12 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalPassThroughEnv": ["DATABASE_URL", "CI", "GOPATH", "GOCACHE", "GOTOOLCHAIN", "GOFLAGS", "TMPDIR"],
+  "tasks": {
+    "gen": { "cache": false },
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**", "build/**", ".svelte-kit/output/**"] },
+    "check": { "dependsOn": ["^gen"], "outputs": [], "env": ["DATABASE_URL"] },
+    "e2e": { "dependsOn": ["^gen"], "cache": false, "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH"] },
+    "dev": { "cache": false, "persistent": true }
+  }
+}

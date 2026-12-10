@@ -1,0 +1,29 @@
+{
+  "id": "U1",
+  "description": "Satuan dan grosir (modul retail.units): konversi jumlah baris ke satuan dasar (ribuan, setengah naik) dan pemilihan harga bertingkat. Go (apps/api/internal/modules/units) dan TypeScript (packages/contracts/src/units) wajib sama. Tidak mengubah hitungan uang: harga satuan baris hanya masukan sales/money.",
+  "base_qty": [
+    { "name": "2 dus isi 12 = 24 pcs", "qty_milli": 2000, "factor_milli": 12000, "expected": 24000 },
+    { "name": "satuan dasar (faktor 1) tidak berubah", "qty_milli": 7777, "factor_milli": 1000, "expected": 7777 },
+    { "name": "3 ons, dasar kg (faktor 0,1) = 0,3 kg", "qty_milli": 3000, "factor_milli": 100, "expected": 300 },
+    { "name": "250 gram, dasar kg (faktor 0,001) = 0,25 kg", "qty_milli": 250000, "factor_milli": 1, "expected": 250 },
+    { "name": "1,5 gram = 0,0015 kg dibulatkan setengah naik ke 0,002", "qty_milli": 1500, "factor_milli": 1, "expected": 2 },
+    { "name": "1,499 gram = 0,001499 kg dibulatkan ke 0,001", "qty_milli": 1499, "factor_milli": 1, "expected": 1 },
+    { "name": "0,5 lusin (faktor 12) = 6 pcs", "qty_milli": 500, "factor_milli": 12000, "expected": 6000 },
+    { "name": "batas atas: 9.999,999 x faktor 100.000", "qty_milli": 9999999, "factor_milli": 100000000, "expected": 999999900000 }
+  ],
+  "extra": [
+    { "name": "2 dus: inti sudah mengambil 2, tambahan 22", "qty_milli": 2000, "factor_milli": 12000, "expected": 22000 },
+    { "name": "faktor 1: tidak ada tambahan", "qty_milli": 5000, "factor_milli": 1000, "expected": 0 },
+    { "name": "3 ons dasar kg: inti mengambil 3, seharusnya 0,3, tambahan -2,7", "qty_milli": 3000, "factor_milli": 100, "expected": -2700 },
+    { "name": "250 gram dasar kg: tambahan -249,75", "qty_milli": 250000, "factor_milli": 1, "expected": -249750 }
+  ],
+  "tier_price": [
+    { "name": "tanpa tingkat memakai harga satuan", "unit_price": 5000, "tiers": [], "qty_milli": 100000, "expected": 5000 },
+    { "name": "di bawah tingkat pertama", "unit_price": 5000, "tiers": [{ "min_qty_milli": 48000, "price": 4000 }, { "min_qty_milli": 12000, "price": 4500 }], "qty_milli": 11999, "expected": 5000 },
+    { "name": "tepat di batas tingkat pertama", "unit_price": 5000, "tiers": [{ "min_qty_milli": 48000, "price": 4000 }, { "min_qty_milli": 12000, "price": 4500 }], "qty_milli": 12000, "expected": 4500 },
+    { "name": "satu di bawah tingkat kedua", "unit_price": 5000, "tiers": [{ "min_qty_milli": 48000, "price": 4000 }, { "min_qty_milli": 12000, "price": 4500 }], "qty_milli": 47999, "expected": 4500 },
+    { "name": "tepat di batas tingkat kedua", "unit_price": 5000, "tiers": [{ "min_qty_milli": 48000, "price": 4000 }, { "min_qty_milli": 12000, "price": 4500 }], "qty_milli": 48000, "expected": 4000 },
+    { "name": "jauh di atas tingkat tertinggi", "unit_price": 5000, "tiers": [{ "min_qty_milli": 48000, "price": 4000 }, { "min_qty_milli": 12000, "price": 4500 }], "qty_milli": 9999999, "expected": 4000 },
+    { "name": "jumlah desimal 0,5 kg di bawah tingkat 1 kg", "unit_price": 20000, "tiers": [{ "min_qty_milli": 1000, "price": 18000 }], "qty_milli": 500, "expected": 20000 }
+  ]
+}

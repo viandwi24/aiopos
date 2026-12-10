@@ -1,0 +1,8 @@
+#!/bin/sh
+# Last line of defence while branch protection is not available (Q14).
+branch=$(git rev-parse --abbrev-ref HEAD)
+if [ "$branch" = "main" ]; then
+  echo "Do not push to main. Open a PR from a branch (docs/engineering/git-workflow.md)."
+  exit 1
+fi
+exec bun run check:changed

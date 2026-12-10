@@ -1,0 +1,44 @@
+# Rahasia: jangan pernah dikomit
+.env
+.env.*
+!.env.example
+*.pem
+*.keystore
+
+# Build
+node_modules/
+dist/
+build/
+.svelte-kit/
+apps/api/bin/
+apps/pos/android/app/build/
+apps/pos/android/.gradle/
+.turbo/
+coverage/
+playwright-report/
+test-results/
+
+# Agent: pengaturan pribadi tidak dikomit; .claude/settings.json dan skills dikomit
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Editor dan OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Data lokal
+*.sqlite
+*.db
+/tmp/
+
+# Alat lokal (bun run tools:gitleaks)
+.tools
+.e2e-deploy/
+.e2e-sim/
+.e2e-bench/
+packages/sync/e2e/.build/
+
+# Berkas unggahan lokal (STORAGE_DRIVER=local di dev)
+.data/

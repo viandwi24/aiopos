@@ -1,0 +1,62 @@
+{
+  "name": "@pos/ui",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Design tokens, edmi-ui components (copied in, pinned) and shared UI for LunarPOS. See EDMI.md.",
+  "svelte": "./src/lib/index.ts",
+  "exports": {
+    ".": {
+      "svelte": "./src/lib/index.ts",
+      "default": "./src/lib/index.ts"
+    },
+    "./tokens.css": "./src/tokens.css",
+    "./utils": "./src/lib/utils.ts",
+    "./hooks/*": "./src/lib/hooks/*",
+    "./barcode": {
+      "default": "./barcode/index.ts"
+    },
+    "./print": {
+      "default": "./print/index.ts"
+    },
+    "./gallery": {
+      "svelte": "./src/lib/gallery/gallery.svelte",
+      "default": "./src/lib/gallery/gallery.svelte"
+    },
+    "./modules": {
+      "svelte": "./src/lib/modules/index.ts",
+      "default": "./src/lib/modules/index.ts"
+    },
+    "./ui/*": {
+      "svelte": "./src/lib/components/ui/*/index.ts",
+      "default": "./src/lib/components/ui/*/index.ts"
+    }
+  },
+  "scripts": {
+    "test": "bun test --conditions browser",
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && bun run test",
+    "edmi:rewrite": "bun scripts/edmi-rewrite.ts"
+  },
+  "dependencies": {
+    "bits-ui": "^2.18.0",
+    "clsx": "^2.1.1",
+    "phosphor-svelte": "^3.1.1",
+    "svelte-sonner": "^1.2.1",
+    "tailwind-merge": "^3.7.3",
+    "tailwind-variants": "^3.3.1"
+  },
+  "peerDependencies": {
+    "svelte": "^5.57.0",
+    "tailwindcss": "^4.3.0"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "^21.0.4",
+    "@pos/config": "workspace:*",
+    "happy-dom": "^21.0.4",
+    "shadcn-svelte": "1.8.2",
+    "svelte": "^5.57.3",
+    "svelte-check": "^4.7.8",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
+  }
+}

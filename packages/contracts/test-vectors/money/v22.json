@@ -1,0 +1,214 @@
+{
+  "id": "V22",
+  "description": "Diskon pesanan 10%, layanan 5% kena pajak, biaya persen kena pajak (2%) dan biaya tetap Rp1.000 tidak kena pajak, dua pajak, baris bebas pajak, pembulatan ke atas Rp100; tiga kali refund sampai penuh: biaya dan pajak dikembalikan per jenis, jumlah rincian sama dengan angkanya, total refund sama dengan total pesanan (PAR-16)",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 22000,
+        "qty_milli": 2000
+      },
+      {
+        "unit_price": 28000,
+        "qty_milli": 1000
+      },
+      {
+        "unit_price": 10000,
+        "qty_milli": 1000,
+        "tax_exempt": true
+      }
+    ],
+    "order_discount": {
+      "kind": "percent",
+      "value": 1000
+    },
+    "service_charge_bp": 500,
+    "service_applies": true,
+    "tax_includes_service": true,
+    "taxes": [
+      {
+        "rate_bp": 1000
+      },
+      {
+        "rate_bp": 500
+      }
+    ],
+    "fees": [
+      {
+        "kind": "percent",
+        "value": 200,
+        "taxable": true
+      },
+      {
+        "kind": "amount",
+        "value": 1000
+      }
+    ],
+    "rounding_mode": "up",
+    "rounding_unit": 100
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 44000,
+        "line_discount": 0,
+        "order_discount_alloc": 4400,
+        "net": 39600
+      },
+      {
+        "gross": 28000,
+        "line_discount": 0,
+        "order_discount_alloc": 2800,
+        "net": 25200
+      },
+      {
+        "gross": 10000,
+        "line_discount": 0,
+        "order_discount_alloc": 1000,
+        "net": 9000
+      }
+    ],
+    "subtotal": 82000,
+    "discount_total": 8200,
+    "order_discount": 8200,
+    "service_charge_total": 3690,
+    "tax_total": 10495,
+    "fee_total": 2476,
+    "fee_lines": [
+      1476,
+      1000
+    ],
+    "tax_lines": [
+      6997,
+      3498
+    ],
+    "tax_bases": [
+      69966,
+      69966
+    ],
+    "rounding": 39,
+    "total": 90500
+  },
+  "refunds": [
+    {
+      "lines": [
+        {
+          "line": 0,
+          "qty_milli": 1000
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 19800,
+            "tax": 3207
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          }
+        ],
+        "lines_amount": 19800,
+        "service_charge": 990,
+        "tax": 3207,
+        "fee_total": 664,
+        "fee_parts": [
+          396,
+          268
+        ],
+        "tax_parts": [
+          2138,
+          1069
+        ],
+        "rounding": 11,
+        "total": 24672,
+        "full": false
+      }
+    },
+    {
+      "lines": [
+        {
+          "line": 2,
+          "qty_milli": 1000
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 0,
+            "tax": 0
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          },
+          {
+            "amount": 9000,
+            "tax": 0
+          }
+        ],
+        "lines_amount": 9000,
+        "service_charge": 450,
+        "tax": 0,
+        "fee_total": 302,
+        "fee_parts": [
+          180,
+          122
+        ],
+        "tax_parts": [
+          0,
+          0
+        ],
+        "rounding": 5,
+        "total": 9757,
+        "full": false
+      }
+    },
+    {
+      "lines": [
+        {
+          "line": 0,
+          "qty_milli": 1000
+        },
+        {
+          "line": 1,
+          "qty_milli": 1000
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 19800,
+            "tax": 3207
+          },
+          {
+            "amount": 25200,
+            "tax": 4081
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          }
+        ],
+        "lines_amount": 45000,
+        "service_charge": 2250,
+        "tax": 7288,
+        "fee_total": 1510,
+        "fee_parts": [
+          900,
+          610
+        ],
+        "tax_parts": [
+          4859,
+          2429
+        ],
+        "rounding": 23,
+        "total": 56071,
+        "full": true
+      }
+    }
+  ]
+}

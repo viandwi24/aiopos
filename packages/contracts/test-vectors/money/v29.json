@@ -1,0 +1,53 @@
+{
+  "id": "V29",
+  "description": "Biaya untuk barang bertanda tanpa baris bertanda di pesanan: biaya persen dan biaya tetap bertanda bernilai 0, biaya biasa Rp500 tetap berlaku; pajak 10% dari harga barang saja (PAR-16)",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 20000,
+        "qty_milli": 1000
+      }
+    ],
+    "tax_rate_bp": 1000,
+    "fees": [
+      {
+        "kind": "percent",
+        "value": 500,
+        "taxable": true,
+        "flag_only": true
+      },
+      {
+        "kind": "amount",
+        "value": 1000,
+        "flag_only": true
+      },
+      {
+        "kind": "amount",
+        "value": 500
+      }
+    ]
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 20000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 20000
+      }
+    ],
+    "subtotal": 20000,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 2000,
+    "fee_total": 500,
+    "fee_lines": [
+      0,
+      0,
+      500
+    ],
+    "rounding": 0,
+    "total": 22500
+  }
+}

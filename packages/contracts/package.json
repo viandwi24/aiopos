@@ -1,0 +1,21 @@
+{
+  "name": "@pos/contracts",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "gen": "openapi-typescript ../../docs/architecture/openapi.yaml -o gen/api.ts",
+    "check": "tsc -p . && bun test"
+  },
+  "devDependencies": {
+    "@pos/config": "workspace:*",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
+  }
+}

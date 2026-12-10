@@ -1,0 +1,54 @@
+{
+  "id": "V30",
+  "description": "Harga sudah termasuk pajak 10% dengan biaya persen 10% kena pajak hanya untuk baris bertanda: dasar biaya Rp11.000 (baris bertanda), pajak diambil dari harga barang ditambah biaya (PAR-16)",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 11000,
+        "qty_milli": 1000,
+        "fee_flag": true
+      },
+      {
+        "unit_price": 5000,
+        "qty_milli": 2000
+      }
+    ],
+    "tax_rate_bp": 1000,
+    "tax_inclusive": true,
+    "fees": [
+      {
+        "kind": "percent",
+        "value": 1000,
+        "taxable": true,
+        "flag_only": true
+      }
+    ]
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 11000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 11000
+      },
+      {
+        "gross": 10000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 10000
+      }
+    ],
+    "subtotal": 21000,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 2009,
+    "fee_total": 1100,
+    "fee_lines": [
+      1100
+    ],
+    "rounding": 0,
+    "total": 22100
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "V23",
+  "description": "Harga sudah termasuk dua pajak: pajak dipisah dari dasar kena pajak (baris kena pajak dan biaya tetap kena pajak), dibagi ke tiap pajak menurut tarif; baris bebas pajak tidak ikut (PAR-16)",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 15000,
+        "qty_milli": 3000
+      },
+      {
+        "unit_price": 8000,
+        "qty_milli": 1000,
+        "tax_exempt": true
+      }
+    ],
+    "tax_inclusive": true,
+    "taxes": [
+      {
+        "rate_bp": 1000
+      },
+      {
+        "rate_bp": 500
+      }
+    ],
+    "fees": [
+      {
+        "kind": "amount",
+        "value": 1000,
+        "taxable": true
+      }
+    ]
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 45000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 45000
+      },
+      {
+        "gross": 8000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 8000
+      }
+    ],
+    "subtotal": 53000,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 6000,
+    "fee_total": 1000,
+    "fee_lines": [
+      1000
+    ],
+    "tax_lines": [
+      4000,
+      2000
+    ],
+    "tax_bases": [
+      40000,
+      40000
+    ],
+    "rounding": 0,
+    "total": 54000
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@pos/sync",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Client offline engine: local store interface, IndexedDB implementation, outbox with client UUIDv7.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check": "tsc -p . && bun test src",
+    "e2e": "bun e2e/build.ts && playwright test"
+  },
+  "dependencies": {
+    "@pos/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@pos/config": "workspace:*",
+    "fake-indexeddb": "^6.2.5"
+  }
+}

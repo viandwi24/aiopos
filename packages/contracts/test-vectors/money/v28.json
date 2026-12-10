@@ -1,0 +1,191 @@
+{
+  "id": "V28",
+  "description": "Biaya tambahan untuk barang bertanda (applies_to product_flag, PAR-16): diskon pesanan 10% dibagi ke tiga baris, biaya persen 5% kena pajak dan biaya tetap Rp1.000 hanya untuk baris bertanda (dasar persen = nilai baris bertanda setelah kedua diskon), biaya 1% untuk semua baris, pajak 10%, pembulatan ke atas Rp100; tiga kali refund sampai penuh: biaya bertanda hanya kembali sebanding nilai baris bertanda yang direfund (refund baris tak bertanda tidak mengembalikannya), refund terakhir mengambil sisa",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 20000,
+        "qty_milli": 2000,
+        "fee_flag": true
+      },
+      {
+        "unit_price": 15000,
+        "qty_milli": 1000
+      },
+      {
+        "unit_price": 10000,
+        "qty_milli": 1000,
+        "fee_flag": true
+      }
+    ],
+    "order_discount": {
+      "kind": "percent",
+      "value": 1000
+    },
+    "tax_rate_bp": 1000,
+    "fees": [
+      {
+        "kind": "percent",
+        "value": 500,
+        "taxable": true,
+        "flag_only": true
+      },
+      {
+        "kind": "amount",
+        "value": 1000,
+        "flag_only": true
+      },
+      {
+        "kind": "percent",
+        "value": 100
+      }
+    ],
+    "rounding_mode": "up",
+    "rounding_unit": 100
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 40000,
+        "line_discount": 0,
+        "order_discount_alloc": 4000,
+        "net": 36000
+      },
+      {
+        "gross": 15000,
+        "line_discount": 0,
+        "order_discount_alloc": 1500,
+        "net": 13500
+      },
+      {
+        "gross": 10000,
+        "line_discount": 0,
+        "order_discount_alloc": 1000,
+        "net": 9000
+      }
+    ],
+    "subtotal": 65000,
+    "discount_total": 6500,
+    "order_discount": 6500,
+    "service_charge_total": 0,
+    "tax_total": 6075,
+    "fee_total": 3835,
+    "fee_lines": [
+      2250,
+      1000,
+      585
+    ],
+    "rounding": 90,
+    "total": 68500
+  },
+  "refunds": [
+    {
+      "lines": [
+        {
+          "line": 2,
+          "qty_milli": 1000
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 0,
+            "tax": 0
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          },
+          {
+            "amount": 9000,
+            "tax": 935
+          }
+        ],
+        "lines_amount": 9000,
+        "service_charge": 0,
+        "tax": 935,
+        "fee_total": 740,
+        "fee_parts": [
+          450,
+          200,
+          90
+        ],
+        "rounding": 14,
+        "total": 10689,
+        "full": false
+      }
+    },
+    {
+      "lines": [
+        {
+          "line": 1,
+          "qty_milli": 1000
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 0,
+            "tax": 0
+          },
+          {
+            "amount": 13500,
+            "tax": 1402
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          }
+        ],
+        "lines_amount": 13500,
+        "service_charge": 0,
+        "tax": 1402,
+        "fee_total": 135,
+        "fee_parts": [
+          0,
+          0,
+          135
+        ],
+        "rounding": 21,
+        "total": 15058,
+        "full": false
+      }
+    },
+    {
+      "lines": [
+        {
+          "line": 0,
+          "qty_milli": 2000
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 36000,
+            "tax": 3738
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          }
+        ],
+        "lines_amount": 36000,
+        "service_charge": 0,
+        "tax": 3738,
+        "fee_total": 2960,
+        "fee_parts": [
+          1800,
+          800,
+          360
+        ],
+        "rounding": 55,
+        "total": 42753,
+        "full": true
+      }
+    }
+  ]
+}

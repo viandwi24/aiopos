@@ -1,0 +1,154 @@
+{
+  "id": "V24",
+  "description": "Split per item atas pesanan dengan biaya persen 3% (bukan biaya tetap): tiap anak membayar biaya dari barisnya, jumlah anak sama dengan total induk, jumlah biaya anak sama dengan biaya induk (PAR-16)",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 18000,
+        "qty_milli": 2000
+      },
+      {
+        "unit_price": 22500,
+        "qty_milli": 1000
+      },
+      {
+        "unit_price": 15000,
+        "qty_milli": 1000
+      }
+    ],
+    "service_charge_bp": 500,
+    "service_applies": true,
+    "tax_rate_bp": 1100,
+    "fees": [
+      {
+        "kind": "percent",
+        "value": 300
+      }
+    ],
+    "rounding_mode": "nearest",
+    "rounding_unit": 100
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 36000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 36000
+      },
+      {
+        "gross": 22500,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 22500
+      },
+      {
+        "gross": 15000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 15000
+      }
+    ],
+    "subtotal": 73500,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 3675,
+    "tax_total": 8085,
+    "fee_total": 2205,
+    "fee_lines": [
+      2205
+    ],
+    "rounding": 35,
+    "total": 87500
+  },
+  "split_items": {
+    "parts": [
+      {
+        "lines": [
+          {
+            "line": 0,
+            "qty_milli": 1000
+          },
+          {
+            "line": 1,
+            "qty_milli": 1000
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "line": 0,
+            "qty_milli": 1000
+          },
+          {
+            "line": 2,
+            "qty_milli": 1000
+          }
+        ]
+      }
+    ],
+    "children": [
+      {
+        "rounding_adjust": 0,
+        "expected": {
+          "lines": [
+            {
+              "gross": 18000,
+              "line_discount": 0,
+              "order_discount_alloc": 0,
+              "net": 18000
+            },
+            {
+              "gross": 22500,
+              "line_discount": 0,
+              "order_discount_alloc": 0,
+              "net": 22500
+            }
+          ],
+          "subtotal": 40500,
+          "discount_total": 0,
+          "order_discount": 0,
+          "service_charge_total": 2025,
+          "tax_total": 4455,
+          "fee_total": 1215,
+          "fee_lines": [
+            1215
+          ],
+          "rounding": 5,
+          "total": 48200
+        }
+      },
+      {
+        "rounding_adjust": 0,
+        "expected": {
+          "lines": [
+            {
+              "gross": 18000,
+              "line_discount": 0,
+              "order_discount_alloc": 0,
+              "net": 18000
+            },
+            {
+              "gross": 15000,
+              "line_discount": 0,
+              "order_discount_alloc": 0,
+              "net": 15000
+            }
+          ],
+          "subtotal": 33000,
+          "discount_total": 0,
+          "order_discount": 0,
+          "service_charge_total": 1650,
+          "tax_total": 3630,
+          "fee_total": 990,
+          "fee_lines": [
+            990
+          ],
+          "rounding": 30,
+          "total": 39300
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "V5",
+  "description": "Alokasi diskon dengan sisa: tiga baris sama, diskon nominal Rp 100",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 1000,
+        "qty_milli": 1000
+      },
+      {
+        "unit_price": 1000,
+        "qty_milli": 1000
+      },
+      {
+        "unit_price": 1000,
+        "qty_milli": 1000
+      }
+    ],
+    "order_discount": {
+      "kind": "amount",
+      "value": 100
+    },
+    "tax_rate_bp": 0
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 1000,
+        "line_discount": 0,
+        "order_discount_alloc": 34,
+        "net": 966
+      },
+      {
+        "gross": 1000,
+        "line_discount": 0,
+        "order_discount_alloc": 33,
+        "net": 967
+      },
+      {
+        "gross": 1000,
+        "line_discount": 0,
+        "order_discount_alloc": 33,
+        "net": 967
+      }
+    ],
+    "subtotal": 3000,
+    "discount_total": 100,
+    "order_discount": 100,
+    "service_charge_total": 0,
+    "tax_total": 0,
+    "rounding": 0,
+    "total": 2900
+  }
+}

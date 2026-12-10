@@ -1,0 +1,57 @@
+{
+  "id": "V26",
+  "description": "Harga sudah termasuk pajak dan pajak kedua bertanda majemuk: bendera majemuk diabaikan pada harga termasuk pajak, kedua pajak dibagi dari dasar yang sama menurut tarif (PAR-16)",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 40000,
+        "qty_milli": 1000
+      },
+      {
+        "unit_price": 10000,
+        "qty_milli": 2000
+      }
+    ],
+    "tax_inclusive": true,
+    "taxes": [
+      {
+        "rate_bp": 1000
+      },
+      {
+        "rate_bp": 500,
+        "compound": true
+      }
+    ]
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 40000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 40000
+      },
+      {
+        "gross": 20000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 20000
+      }
+    ],
+    "subtotal": 60000,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 7826,
+    "tax_lines": [
+      5217,
+      2609
+    ],
+    "tax_bases": [
+      52174,
+      52174
+    ],
+    "rounding": 0,
+    "total": 60000
+  }
+}

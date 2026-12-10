@@ -1,0 +1,30 @@
+// The kitchen module owns its words, so they live in its chunk and not in the cashier's main bundle.
+export const kitchenMessages = {
+  nav: "Layar dapur",
+  title: "Layar dapur",
+  close: "Tutup",
+  allStations: "Semua",
+  stations: "Stasiun",
+  empty: "Belum ada pesanan masuk.",
+  emptyHint: "Pesanan yang disimpan atau dibayar muncul di sini sendiri.",
+  readyTitle: "Siap diambil",
+  ready: "Siap",
+  done: "Selesai",
+  undoReady: "Batal siap",
+  print: "Cetak",
+  printed: "Tiket dicetak.",
+  noPrinter: "Printer belum dipilih. Tiket tetap tampil di layar.",
+  printFailed: "Tiket belum tercetak. Coba lagi.",
+  addition: "Tambahan",
+  resendBadge: "Kirim ulang",
+  waiting: "menunggu",
+  minutes: "mnt",
+  resendLine: "Kirim ulang ke dapur",
+  resent: "Dikirim ulang ke dapur.",
+  offlineNote: "Tersimpan di tablet, dikirim saat tersambung.",
+  noModule: "Modul Layar dapur belum aktif.",
+  orderTypes: { dine_in: "Makan di tempat", takeaway: "Bawa pulang", delivery: "Antar" } as Record<
+    string,
+    string
+  >,
+} as const;

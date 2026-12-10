@@ -1,0 +1,1 @@
+{ "extends": "@pos/config/tsconfig.base.json", "include": ["src", "gen"] }

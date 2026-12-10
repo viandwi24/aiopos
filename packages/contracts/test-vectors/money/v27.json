@@ -1,0 +1,44 @@
+{
+  "id": "V27",
+  "description": "Ongkir toko online sebagai biaya setelah pembulatan: barang 33333 pajak 10% dibulatkan terdekat Rp100 menjadi 36700, ongkir 12345 (bukan kelipatan 100) ditambahkan sesudahnya dan tidak kena pajak (PAR-18)",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 33333,
+        "qty_milli": 1000
+      }
+    ],
+    "tax_rate_bp": 1000,
+    "fees": [
+      {
+        "kind": "amount",
+        "value": 12345,
+        "taxable": true,
+        "after_rounding": true
+      }
+    ],
+    "rounding_mode": "nearest",
+    "rounding_unit": 100
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 33333,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 33333
+      }
+    ],
+    "subtotal": 33333,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 3333,
+    "fee_total": 12345,
+    "fee_lines": [
+      12345
+    ],
+    "rounding": 34,
+    "total": 49045
+  }
+}

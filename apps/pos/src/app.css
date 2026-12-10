@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@import "@pos/ui/tokens.css";
+
+/* Tailwind scans the shared components too, otherwise their classes are missing from the build. */
+@source "../../../packages/ui/src";
+/* The cashier never renders these admin-only components, so their classes stay out of the initial load. Remove a line
+   here when the cashier starts using the component. */
+@source not "../../../packages/ui/src/lib/components/ui/sidebar";
+@source not "../../../packages/ui/src/lib/components/ui/table";
+@source not "../../../packages/ui/src/lib/components/ui/tabs";
+@source not "../../../packages/ui/src/lib/components/ui/card";
+@source not "../../../packages/ui/src/lib/components/ui/tooltip";
+@source not "../../../packages/ui/src/lib/components/ui/input-group";
+@source not "../../../packages/ui/src/lib/components/ui/stat-tile";
+@source not "../../../packages/ui/src/lib/components/ui/toggle";
+@source not "../../../packages/ui/src/lib/components/ui/toggle-group";
+@source not "../../../packages/ui/src/lib/components/ui/kbd";
+@source not "../../../packages/ui/src/lib/components/ui/textarea";
+@source not "../../../packages/ui/src/lib/components/ui/skeleton";
+@source not "../../../packages/ui/src/lib/components/ui/separator";

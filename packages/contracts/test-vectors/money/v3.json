@@ -1,0 +1,31 @@
+{
+  "id": "V3",
+  "description": "Pajak sudah termasuk",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 22200,
+        "qty_milli": 1000
+      }
+    ],
+    "tax_rate_bp": 1100,
+    "tax_inclusive": true
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 22200,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 22200
+      }
+    ],
+    "subtotal": 22200,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 2200,
+    "rounding": 0,
+    "total": 22200
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "V19",
+  "description": "Split per item tiga baris Rp400 dengan pembulatan ke bawah Rp1.000 (ADR 0022): induk Rp1.000, tiap anak Rp0; semua bobot nol jadi selisih +Rp1.000 dibagi sama rata, sisa Rp1 ke anak pertama",
+  "input": {
+    "lines": [
+      { "unit_price": 400, "qty_milli": 1000 },
+      { "unit_price": 400, "qty_milli": 1000 },
+      { "unit_price": 400, "qty_milli": 1000 }
+    ],
+    "tax_rate_bp": 0,
+    "rounding_mode": "down",
+    "rounding_unit": 1000
+  },
+  "expected": {
+    "lines": [
+      { "gross": 400, "line_discount": 0, "order_discount_alloc": 0, "net": 400 },
+      { "gross": 400, "line_discount": 0, "order_discount_alloc": 0, "net": 400 },
+      { "gross": 400, "line_discount": 0, "order_discount_alloc": 0, "net": 400 }
+    ],
+    "subtotal": 1200,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 0,
+    "rounding": -200,
+    "total": 1000
+  },
+  "split_items": {
+    "parts": [
+      { "lines": [{ "line": 0, "qty_milli": 1000 }] },
+      { "lines": [{ "line": 1, "qty_milli": 1000 }] },
+      { "lines": [{ "line": 2, "qty_milli": 1000 }] }
+    ],
+    "children": [
+      {
+        "rounding_adjust": 334,
+        "expected": {
+          "lines": [{ "gross": 400, "line_discount": 0, "order_discount_alloc": 0, "net": 400 }],
+          "subtotal": 400,
+          "discount_total": 0,
+          "order_discount": 0,
+          "service_charge_total": 0,
+          "tax_total": 0,
+          "rounding": -66,
+          "total": 334
+        }
+      },
+      {
+        "rounding_adjust": 333,
+        "expected": {
+          "lines": [{ "gross": 400, "line_discount": 0, "order_discount_alloc": 0, "net": 400 }],
+          "subtotal": 400,
+          "discount_total": 0,
+          "order_discount": 0,
+          "service_charge_total": 0,
+          "tax_total": 0,
+          "rounding": -67,
+          "total": 333
+        }
+      },
+      {
+        "rounding_adjust": 333,
+        "expected": {
+          "lines": [{ "gross": 400, "line_discount": 0, "order_discount_alloc": 0, "net": 400 }],
+          "subtotal": 400,
+          "discount_total": 0,
+          "order_discount": 0,
+          "service_charge_total": 0,
+          "tax_total": 0,
+          "rounding": -67,
+          "total": 333
+        }
+      }
+    ]
+  }
+}

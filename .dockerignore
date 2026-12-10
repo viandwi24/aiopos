@@ -1,0 +1,15 @@
+.git/*
+!.git/HEAD
+!.git/packed-refs
+!.git/refs
+.tools
+.turbo
+**/node_modules
+**/dist
+**/build
+**/.svelte-kit
+apps/pos/android
+docs
+.env
+.env.*
+!.env.example

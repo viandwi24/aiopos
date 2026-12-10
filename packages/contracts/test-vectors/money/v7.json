@@ -1,0 +1,45 @@
+{
+  "id": "V7",
+  "description": "Pajak sudah termasuk dan mencakup layanan, diskon baris persen, diskon pesanan persen, opsi dan jumlah desimal, produk bebas pajak, pembulatan ke atas Rp 1.000",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 25000,
+        "qty_milli": 1000,
+        "discount": { "kind": "percent", "value": 1000 }
+      },
+      {
+        "unit_price": 15000,
+        "modifiers_total": 2000,
+        "qty_milli": 1500
+      },
+      {
+        "unit_price": 8000,
+        "qty_milli": 1000,
+        "tax_exempt": true
+      }
+    ],
+    "order_discount": { "kind": "percent", "value": 500 },
+    "service_charge_bp": 1000,
+    "service_applies": true,
+    "tax_includes_service": true,
+    "tax_rate_bp": 1100,
+    "tax_inclusive": true,
+    "rounding_mode": "up",
+    "rounding_unit": 1000
+  },
+  "expected": {
+    "lines": [
+      { "gross": 25000, "line_discount": 2500, "order_discount_alloc": 1125, "net": 21375 },
+      { "gross": 25500, "line_discount": 0, "order_discount_alloc": 1275, "net": 24225 },
+      { "gross": 8000, "line_discount": 0, "order_discount_alloc": 400, "net": 7600 }
+    ],
+    "subtotal": 56000,
+    "discount_total": 5300,
+    "order_discount": 2800,
+    "service_charge_total": 5320,
+    "tax_total": 5046,
+    "rounding": 480,
+    "total": 59000
+  }
+}

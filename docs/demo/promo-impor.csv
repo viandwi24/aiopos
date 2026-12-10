@@ -1,0 +1,6 @@
+nama,aktif,mulai,selesai,hari,jam mulai,jam selesai,minimum belanja,khusus member,cakupan,produk,kategori,jenis hadiah,nilai
+Contoh happy hour,ya,,,sen-jum,15:00,17:00,0,tidak,pesanan,,,persen,10
+Contoh potongan kopi,ya,,,semua,,,0,tidak,produk,,Kopi,nominal,"2.000"
+Contoh akhir pekan member,ya,,,"sab,min",,,"50.000",ya,pesanan,,,nominal,"5.000"
+Contoh salah: tanpa nilai,ya,,,semua,,,0,tidak,pesanan,,,persen,
+Contoh salah: hari keliru,ya,,,harike,,,0,tidak,pesanan,,,persen,5

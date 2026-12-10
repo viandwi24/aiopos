@@ -1,0 +1,14 @@
+{
+  "id": "L2",
+  "description": "Poin yang ditarik kembali saat refund (hanya server, Go). earned = poin yang pernah diperoleh pesanan itu, base = total pesanan, remaining = poin pesanan itu yang belum ditarik.",
+  "reversal": [
+    { "name": "refund sebagian, dibulatkan ke bawah (4,8)", "earned": 12, "base": 125000, "refund_total": 50000, "remaining": 12, "expected": 4 },
+    { "name": "refund penuh mengambil semua sisa", "earned": 12, "base": 125000, "refund_total": 125000, "remaining": 12, "expected": 12 },
+    { "name": "refund lebih dari total tetap sebatas sisa", "earned": 12, "base": 125000, "refund_total": 130000, "remaining": 12, "expected": 12 },
+    { "name": "tidak melebihi sisa", "earned": 12, "base": 125000, "refund_total": 100000, "remaining": 3, "expected": 3 },
+    { "name": "angka besar tanpa meluap", "earned": 1000000000, "base": 1000000000000, "refund_total": 500000000000, "remaining": 1000000000, "expected": 500000000 },
+    { "name": "base nol mengambil sisa", "earned": 5, "base": 0, "refund_total": 1000, "remaining": 5, "expected": 5 },
+    { "name": "refund nol tidak menarik apa pun", "earned": 12, "base": 125000, "refund_total": 0, "remaining": 12, "expected": 0 },
+    { "name": "tidak ada poin diperoleh", "earned": 0, "base": 125000, "refund_total": 50000, "remaining": 0, "expected": 0 }
+  ]
+}

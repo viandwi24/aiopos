@@ -1,0 +1,29 @@
+{
+  "id": "L3",
+  "description": "Promo berjadwal: kapan sebuah promo berlaku untuk keranjang dan diskon biasa apa yang ditawarkan (TypeScript di kasir dan Go di server, yang memverifikasi tiap diskon promo). weekday 0 = Senin.",
+  "base_promo": { "id": "p1", "name": "Promo", "active": true, "starts_on": null, "ends_on": null, "days_mask": 127, "start_minute": null, "end_minute": null, "min_subtotal": 0, "members_only": false, "scope": "order", "category_id": null, "product_id": null, "reward_kind": "percent", "reward_value": 1000 },
+  "base_cart": { "local_date": "2026-12-09", "weekday": 2, "minute": 600, "has_customer": false, "subtotal": 80000, "lines": [] },
+  "cases": [
+    { "name": "persen pesanan di atas minimum", "promos": [{ "min_subtotal": 50000 }], "cart": {}, "expected": [{ "promo_id": "p1", "amount": 8000, "discounts": [{ "kind": "percent", "value": 1000, "amount": 8000 }] }] },
+    { "name": "di bawah minimum belanja", "promos": [{ "min_subtotal": 50000 }], "cart": { "subtotal": 40000 }, "expected": [] },
+    { "name": "promo mati", "promos": [{ "active": false }], "cart": {}, "expected": [] },
+    { "name": "akhir pekan, hari Rabu", "promos": [{ "days_mask": 96 }], "cart": { "weekday": 2 }, "expected": [] },
+    { "name": "akhir pekan, hari Sabtu", "promos": [{ "days_mask": 96 }], "cart": { "weekday": 5 }, "expected": [{ "promo_id": "p1", "amount": 8000, "discounts": [{ "kind": "percent", "value": 1000, "amount": 8000 }] }] },
+    { "name": "jam 14:00-17:00, satu menit sebelum", "promos": [{ "start_minute": 840, "end_minute": 1020 }], "cart": { "minute": 839 }, "expected": [] },
+    { "name": "jam 14:00-17:00, tepat mulai", "promos": [{ "start_minute": 840, "end_minute": 1020 }], "cart": { "minute": 840 }, "expected": [{ "promo_id": "p1", "amount": 8000, "discounts": [{ "kind": "percent", "value": 1000, "amount": 8000 }] }] },
+    { "name": "jam 14:00-17:00, menit terakhir", "promos": [{ "start_minute": 840, "end_minute": 1020 }], "cart": { "minute": 1019 }, "expected": [{ "promo_id": "p1", "amount": 8000, "discounts": [{ "kind": "percent", "value": 1000, "amount": 8000 }] }] },
+    { "name": "jam 14:00-17:00, tepat selesai", "promos": [{ "start_minute": 840, "end_minute": 1020 }], "cart": { "minute": 1020 }, "expected": [] },
+    { "name": "sebelum tanggal mulai", "promos": [{ "starts_on": "2026-12-10", "ends_on": "2026-12-12" }], "cart": { "local_date": "2026-12-09" }, "expected": [] },
+    { "name": "hari terakhir masih berlaku", "promos": [{ "starts_on": "2026-12-10", "ends_on": "2026-12-12" }], "cart": { "local_date": "2026-12-12" }, "expected": [{ "promo_id": "p1", "amount": 8000, "discounts": [{ "kind": "percent", "value": 1000, "amount": 8000 }] }] },
+    { "name": "sesudah tanggal akhir", "promos": [{ "starts_on": "2026-12-10", "ends_on": "2026-12-12" }], "cart": { "local_date": "2026-12-13" }, "expected": [] },
+    { "name": "khusus member tanpa pelanggan", "promos": [{ "members_only": true }], "cart": { "has_customer": false }, "expected": [] },
+    { "name": "khusus member dengan pelanggan", "promos": [{ "members_only": true }], "cart": { "has_customer": true }, "expected": [{ "promo_id": "p1", "amount": 8000, "discounts": [{ "kind": "percent", "value": 1000, "amount": 8000 }] }] },
+    { "name": "nominal melebihi subtotal dipotong ke subtotal", "promos": [{ "reward_kind": "amount", "reward_value": 100000 }], "cart": { "subtotal": 60000 }, "expected": [{ "promo_id": "p1", "amount": 60000, "discounts": [{ "kind": "amount", "value": 60000, "amount": 60000 }] }] },
+    { "name": "persen dibulatkan setengah ke atas (499,95 jadi 500)", "promos": [{ "reward_value": 1500 }], "cart": { "subtotal": 3333 }, "expected": [{ "promo_id": "p1", "amount": 500, "discounts": [{ "kind": "percent", "value": 1500, "amount": 500 }] }] },
+    { "name": "per produk: hanya baris yang cocok", "promos": [{ "scope": "items", "product_id": "prod-a", "reward_kind": "amount", "reward_value": 5000 }], "cart": { "lines": [{ "id": "l1", "product_id": "prod-a", "category_id": null, "gross": 20000 }, { "id": "l2", "product_id": "prod-b", "category_id": null, "gross": 30000 }] }, "expected": [{ "promo_id": "p1", "amount": 5000, "discounts": [{ "line": "l1", "kind": "amount", "value": 5000, "amount": 5000 }] }] },
+    { "name": "per kategori 15%", "promos": [{ "scope": "items", "category_id": "cat-1", "reward_value": 1500 }], "cart": { "lines": [{ "id": "l1", "product_id": "prod-a", "category_id": "cat-1", "gross": 20000 }, { "id": "l2", "product_id": "prod-b", "category_id": null, "gross": 30000 }] }, "expected": [{ "promo_id": "p1", "amount": 3000, "discounts": [{ "line": "l1", "kind": "percent", "value": 1500, "amount": 3000 }] }] },
+    { "name": "per item tanpa baris yang cocok", "promos": [{ "scope": "items", "product_id": "prod-z" }], "cart": { "lines": [{ "id": "l1", "product_id": "prod-a", "category_id": null, "gross": 20000 }] }, "expected": [] },
+    { "name": "baris yang sudah berdiskon dilewati", "promos": [{ "scope": "items" }], "cart": { "lines": [{ "id": "l1", "product_id": "prod-a", "category_id": null, "gross": 20000, "discounted": true }, { "id": "l2", "product_id": "prod-b", "category_id": null, "gross": 10000 }] }, "expected": [{ "promo_id": "p1", "amount": 1000, "discounts": [{ "line": "l2", "kind": "percent", "value": 1000, "amount": 1000 }] }] },
+    { "name": "yang terbesar dulu, seri ke id lebih kecil", "promos": [{ "id": "pb", "reward_kind": "amount", "reward_value": 9000 }, { "id": "pa", "reward_value": 1000 }, { "id": "pc", "reward_kind": "amount", "reward_value": 8000 }], "cart": {}, "expected": [{ "promo_id": "pb", "amount": 9000, "discounts": [{ "kind": "amount", "value": 9000, "amount": 9000 }] }, { "promo_id": "pa", "amount": 8000, "discounts": [{ "kind": "percent", "value": 1000, "amount": 8000 }] }, { "promo_id": "pc", "amount": 8000, "discounts": [{ "kind": "amount", "value": 8000, "amount": 8000 }] }] }
+  ]
+}

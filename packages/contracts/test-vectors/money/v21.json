@@ -1,0 +1,48 @@
+{
+  "id": "V21",
+  "description": "Pajak majemuk: pajak kedua (5%) dihitung dari dasar ditambah pajak pertama (10%); pembulatan terdekat Rp100 (PAR-16)",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 33333,
+        "qty_milli": 1000
+      }
+    ],
+    "taxes": [
+      {
+        "rate_bp": 1000
+      },
+      {
+        "rate_bp": 500,
+        "compound": true
+      }
+    ],
+    "rounding_mode": "nearest",
+    "rounding_unit": 100
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 33333,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 33333
+      }
+    ],
+    "subtotal": 33333,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 5166,
+    "tax_lines": [
+      3333,
+      1833
+    ],
+    "tax_bases": [
+      33333,
+      36666
+    ],
+    "rounding": 1,
+    "total": 38500
+  }
+}

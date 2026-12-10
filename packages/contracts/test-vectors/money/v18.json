@@ -1,0 +1,92 @@
+{
+  "id": "V18",
+  "description": "Split per item empat baris Rp300 dengan pembulatan ke atas Rp1.000 (ADR 0022): induk Rp2.000, tiap anak Rp1.000 sebelum dibagi; selisih Rp-2.000 dibagi rata 500 per anak sehingga jumlah anak tepat Rp2.000",
+  "input": {
+    "lines": [
+      { "unit_price": 300, "qty_milli": 1000 },
+      { "unit_price": 300, "qty_milli": 1000 },
+      { "unit_price": 300, "qty_milli": 1000 },
+      { "unit_price": 300, "qty_milli": 1000 }
+    ],
+    "tax_rate_bp": 0,
+    "rounding_mode": "up",
+    "rounding_unit": 1000
+  },
+  "expected": {
+    "lines": [
+      { "gross": 300, "line_discount": 0, "order_discount_alloc": 0, "net": 300 },
+      { "gross": 300, "line_discount": 0, "order_discount_alloc": 0, "net": 300 },
+      { "gross": 300, "line_discount": 0, "order_discount_alloc": 0, "net": 300 },
+      { "gross": 300, "line_discount": 0, "order_discount_alloc": 0, "net": 300 }
+    ],
+    "subtotal": 1200,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 0,
+    "rounding": 800,
+    "total": 2000
+  },
+  "split_items": {
+    "parts": [
+      { "lines": [{ "line": 0, "qty_milli": 1000 }] },
+      { "lines": [{ "line": 1, "qty_milli": 1000 }] },
+      { "lines": [{ "line": 2, "qty_milli": 1000 }] },
+      { "lines": [{ "line": 3, "qty_milli": 1000 }] }
+    ],
+    "children": [
+      {
+        "rounding_adjust": -500,
+        "expected": {
+          "lines": [{ "gross": 300, "line_discount": 0, "order_discount_alloc": 0, "net": 300 }],
+          "subtotal": 300,
+          "discount_total": 0,
+          "order_discount": 0,
+          "service_charge_total": 0,
+          "tax_total": 0,
+          "rounding": 200,
+          "total": 500
+        }
+      },
+      {
+        "rounding_adjust": -500,
+        "expected": {
+          "lines": [{ "gross": 300, "line_discount": 0, "order_discount_alloc": 0, "net": 300 }],
+          "subtotal": 300,
+          "discount_total": 0,
+          "order_discount": 0,
+          "service_charge_total": 0,
+          "tax_total": 0,
+          "rounding": 200,
+          "total": 500
+        }
+      },
+      {
+        "rounding_adjust": -500,
+        "expected": {
+          "lines": [{ "gross": 300, "line_discount": 0, "order_discount_alloc": 0, "net": 300 }],
+          "subtotal": 300,
+          "discount_total": 0,
+          "order_discount": 0,
+          "service_charge_total": 0,
+          "tax_total": 0,
+          "rounding": 200,
+          "total": 500
+        }
+      },
+      {
+        "rounding_adjust": -500,
+        "expected": {
+          "lines": [{ "gross": 300, "line_discount": 0, "order_discount_alloc": 0, "net": 300 }],
+          "subtotal": 300,
+          "discount_total": 0,
+          "order_discount": 0,
+          "service_charge_total": 0,
+          "tax_total": 0,
+          "rounding": 200,
+          "total": 500
+        }
+      }
+    ]
+  }
+}

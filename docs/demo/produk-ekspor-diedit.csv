@@ -1,0 +1,4 @@
+id,nama,varian,harga jual,harga modal,kategori,sku,barcode,lacak stok,min stok,status
+,Kopi Susu,,19000,7000,Minuman,KOPI-R,,ya,5,aktif
+,Kopi Susu,Large,22000,,Minuman,KOPI-L,,ya,,aktif
+,Roti Bakar,,9000,4000,Makanan,ROTI,,ya,10,arsip

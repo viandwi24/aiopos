@@ -1,0 +1,17 @@
+# release-please reads Conventional Commits on main and keeps one release PR open per component.
+# Merging it tags api-vX.Y.Z / pos-vX.Y.Z / web-vX.Y.Z, which triggers the deploy workflows.
+name: release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

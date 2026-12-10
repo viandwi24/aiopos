@@ -1,0 +1,332 @@
+/*
+ * Design tokens for LunarPOS (Tailwind v4 + edmi-ui). Light theme only: DESIGN.md has no dark mode.
+ *
+ * Source of values: DESIGN.md section 2. Strategy (a) of docs/research/edmi-ui-fit.md appendix B:
+ * DESIGN.md values go into the semantic variables edmi-ui already reads (`--primary`, `--ring`,
+ * `--brand`, ...), and the names that clash are resolved like this:
+ *
+ *   DESIGN.md name        here                         why
+ *   accent  #CE4508       --primary (+ --brand)        edmi `--accent` is the neutral hover surface
+ *   accent-strong         --primary-strong, --brand-text
+ *   accent-hover          --primary-hover
+ *   accent-soft/-border/-text   --brand-soft / --brand-soft-border / --brand-soft-text
+ *   brand   #F2701E       --logo                       decorative only, never text or button fill
+ *   danger/danger-bg      --destructive / --destructive-soft
+ *   success/warning/info  --success-text, --warning-text, --info-text (text) and
+ *                         --success, --warning, --info (fill) with -soft backgrounds
+ *
+ * Use through Tailwind: bg-primary, text-muted-foreground, border-border, bg-brand-soft, ...
+ * Nothing in app code uses a hex value directly.
+ */
+
+@import "shadcn-svelte/tailwind.css";
+
+/* ---- Fonts: self-hosted, basic Latin only (docs/PROJECT.md, Asumsi). No request leaves the device.
+   Letters outside it (for example "Łódź") fall back to the system font, see the --font-* stacks below. ---- */
+@font-face {
+  font-family: "Instrument Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("./fonts/instrument-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("./fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Sora Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("./fonts/sora-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Surfaces and text (DESIGN 2.1) */
+  --background: #f5f4f0; /* bg */
+  --foreground: #20201e; /* text */
+  --card: #ffffff; /* surface */
+  --card-foreground: #20201e;
+  --popover: #ffffff;
+  --popover-foreground: #20201e;
+  --secondary: #edebe5; /* track */
+  --secondary-foreground: #20201e;
+  --muted: #f8f7f4; /* surface-muted */
+  --muted-foreground: #6b6962; /* text-3 */
+  --accent: #e4e2da; /* neutral hover surface (track-strong). NOT the orange; see header */
+  --accent-foreground: #20201e;
+  --border: #e4e2da;
+  --input: #d9d6cc; /* border-strong */
+  --foreground-2: #4b4a45; /* text-2 */
+  --muted-foreground-2: #a8a49a; /* icon-faint: decorative only */
+  --border-2: #eeece6; /* divider */
+  --surface-sunken: #faf9f6;
+  --disabled-text: #c9c5b9;
+
+  /* Orange: DESIGN `accent` family (2.2) */
+  --primary: #ce4508;
+  --primary-foreground: #ffffff;
+  --primary-strong: #a93a07;
+  --primary-hover: #7c2a05;
+  --ring: #a93a07;
+  --ring-soft: rgba(169, 58, 7, 0.28);
+  --brand: #ce4508;
+  --brand-foreground: #ffffff;
+  --brand-text: #a93a07;
+  --brand-soft: #fff4ec;
+  --brand-soft-border: #f3cdb2;
+  --brand-soft-text: #7c3306;
+  --brand-hi: #d8581f;
+  --brand-edge: #a93a07;
+  --brand-lip: #7c2a05;
+  --logo: #f2701e; /* DESIGN `brand`: logo and decorative bars only */
+
+  /* Status (2.3) */
+  --destructive: #b4372a; /* danger */
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #fbedea;
+  --destructive-text: #b4372a;
+  --destructive-hi: #c24a3d;
+  --destructive-edge: #9a2e22;
+  --destructive-lip: #7d261c;
+  --success: #2f7d3f;
+  --success-soft: #eaf5ec;
+  --success-text: #2f7d3f;
+  --success-border: #c6e3cb;
+  --warning: #e39a3d;
+  --warning-soft: #fcefd9;
+  --warning-text: #8a5a0a;
+  --info: #2f55c8;
+  --info-soft: #edf1fc;
+  --info-text: #2f55c8;
+  --info-border: #cdd8f6;
+
+  /* Chart order is fixed (2.5): QRIS/today, cash, card+other, comparison */
+  --chart-1: #ce4508;
+  --chart-2: #4b4a45;
+  --chart-3: #c9c5b9;
+  --chart-4: #d9d6cc;
+  --chart-5: #2f55c8;
+
+  /* Dark navigation of the admin sidebar (2.4) */
+  --sidebar: #1c1714;
+  --sidebar-foreground: #c9bfb6;
+  --sidebar-primary: #ce4508;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #251e1a;
+  --sidebar-accent-foreground: #c9bfb6;
+  --sidebar-border: #3a302a;
+  --sidebar-ring: #ce4508;
+  --nav-divider: #2e2621;
+  --nav-text-2: #a89a8e;
+  --nav-label: #8e8076;
+
+  /* Misc edmi surfaces mapped to DESIGN lines */
+  --overlay: rgba(32, 32, 30, 0.4);
+  --lip: #e4e2da;
+  --lip-strong: #d9d6cc;
+  --outline-hi: #ffffff;
+  --outline-face: #ffffff;
+  --outline-lip: #e4e2da;
+  --card-hi: #ffffff;
+  --grid-dot: #e4e2da;
+  --stage: #f5f4f0;
+  --tab-active: #ffffff;
+  --primary-hi: #d8581f;
+  --primary-edge: #a93a07;
+  --primary-shade: rgba(0, 0, 0, 0.22);
+  --primary-lip: #7c2a05;
+  --primary-inset: rgba(255, 255, 255, 0.22); /* DESIGN shadow-primary */
+  --secondary-hi: #ffffff;
+  --secondary-inset: #ffffff;
+  --secondary-inset-b: rgba(0, 0, 0, 0.045);
+  --secondary-lip: #d9d6cc;
+
+  /*
+   * Elevation (bevel, sunken, floating) is an opt-in edmi feature (`elevation` prop). DESIGN.md does
+   * not use it: depth comes from lines and backgrounds. Components default to flat; these values
+   * exist only so a deliberate `elevation="raised"` still compiles.
+   */
+  --r1-p: inset 0 0 0 transparent;
+  --r1-p-face: linear-gradient(180deg,var(--primary-hi),var(--primary));
+  --r1-s: inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.06);
+  --r1-s-face: linear-gradient(180deg,color-mix(in srgb,var(--foreground) 3%,var(--card)),color-mix(in srgb,var(--foreground) 6%,var(--card)));
+  --fl-p: inset 0 2px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.18);
+  --fl-s: inset 0 2px 0 #fff,inset 0 -2px 0 rgba(0,0,0,.07);
+  --fl-s-face: linear-gradient(180deg,color-mix(in srgb,var(--foreground) 6%,var(--card)),color-mix(in srgb,var(--foreground) 10%,var(--card)));
+  --fl-p-face: linear-gradient(180deg,var(--primary-hi),var(--primary));
+  --bv-ring: rgba(255,255,255,0.35);
+  --bv-top: oklch(1.000 0 0);
+  --bv-out: rgba(0,0,0,0.25);
+  --bv-face-a: color-mix(in srgb,var(--foreground) 6%,var(--card));
+  --bv-face-b: color-mix(in srgb,var(--foreground) 2%,var(--card));
+  --bv-float: 0 10px 15px -3px rgba(0,0,0,0.10),0 4px 6px -4px rgba(0,0,0,0.10);
+  --sk-bg: color-mix(in srgb,#000 3.5%,var(--card));
+  --sk-bd: color-mix(in srgb,#000 6%,var(--card));
+  --sk-sh: inset 0 2px 4px rgba(0,0,0,0.07),inset 0 -1px 0 rgba(255,255,255,0.8),inset 0 0 0 1px rgba(0,0,0,0.03);
+}
+
+@theme inline {
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-wordmark: "Sora Variable", system-ui, sans-serif;
+  --radius-xs: 6px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-primary-hi: var(--primary-hi);
+  --color-primary-edge: var(--primary-edge);
+  --color-primary-shade: var(--primary-shade);
+  --color-primary-lip: var(--primary-lip);
+  --color-primary-inset: var(--primary-inset);
+  --color-secondary-hi: var(--secondary-hi);
+  --color-secondary-inset: var(--secondary-inset);
+  --color-secondary-inset-b: var(--secondary-inset-b);
+  --color-secondary-lip: var(--secondary-lip);
+  --color-destructive-hi: var(--destructive-hi);
+  --color-destructive-edge: var(--destructive-edge);
+  --color-destructive-lip: var(--destructive-lip);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-text: var(--destructive-text);
+  --color-brand-hi: var(--brand-hi);
+  --color-brand-edge: var(--brand-edge);
+  --color-brand-lip: var(--brand-lip);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-text: var(--brand-text);
+  --color-success-soft: var(--success-soft);
+  --color-success-text: var(--success-text);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-text: var(--warning-text);
+  --color-info-soft: var(--info-soft);
+  --color-info-text: var(--info-text);
+  --color-lip: var(--lip);
+  --color-lip-strong: var(--lip-strong);
+  --color-outline-hi: var(--outline-hi);
+  --color-outline-face: var(--outline-face);
+  --color-outline-lip: var(--outline-lip);
+  --color-card-hi: var(--card-hi);
+  --color-grid-dot: var(--grid-dot);
+  --color-stage: var(--stage);
+  --color-foreground-2: var(--foreground-2);
+  --color-tab-active: var(--tab-active);
+  --color-muted-foreground-2: var(--muted-foreground-2);
+  --color-border-2: var(--border-2);
+  --color-sk-bg: var(--sk-bg);
+  --color-sk-bd: var(--sk-bd);
+  --color-ring-soft: var(--ring-soft);
+  --color-overlay: var(--overlay);
+  --shadow-raised: inset 0 1px 0 var(--bv-top), 0 0 1.5px var(--bv-out);
+  --shadow-floating: inset 0 1px 0 var(--bv-top), 0 0 1.5px var(--bv-out), var(--bv-float);
+  --shadow-sunken: var(--sk-sh);
+  --shadow-btn-raised-primary: inset 0 0 .26px 1.1px rgb(255 255 255 / .14), inset 0 1px 0 var(--primary-inset), 0 0 1.5px rgb(0 0 0 / .5), 0 1px 2px rgb(0 0 0 / .16), var(--r1-p);
+  --shadow-btn-raised-neutral: inset 0 0 .26px 1.1px var(--bv-ring), inset 0 1px 0 var(--bv-top), 0 0 1.47px var(--bv-out), var(--r1-s);
+  --shadow-btn-raised-color: inset 0 0 .26px 1.1px rgb(255 255 255 / .16), inset 0 1px 0 rgb(255 255 255 / .32), 0 0 1.5px rgb(0 0 0 / .38), 0 1px 2px rgb(0 0 0 / .14);
+  --shadow-btn-float-primary: inset 0 0 .26px 1.1px rgb(255 255 255 / .14), var(--fl-p), 0 0 1.5px var(--bv-out), 0 2px 5px rgb(0 0 0 / .18), 0 8px 14px -6px rgb(0 0 0 / .3);
+  --shadow-btn-float-neutral: inset 0 0 .26px 1.1px var(--bv-ring), var(--fl-s), 0 0 1.5px var(--bv-out), 0 2px 5px rgb(0 0 0 / .18), 0 8px 14px -6px rgb(0 0 0 / .3);
+  --shadow-btn-float-color: inset 0 0 .26px 1.1px rgb(255 255 255 / .16), inset 0 2px 0 rgb(255 255 255 / .4), inset 0 -2px 0 rgb(0 0 0 / .12), 0 0 1.5px var(--bv-out), 0 2px 5px rgb(0 0 0 / .18), 0 8px 14px -6px rgb(0 0 0 / .3);
+  --shadow-btn-sunken-filled: inset 0 2px 5px rgb(0 0 0 / .4), 0 0 1.5px var(--bv-out);
+  --shadow-pressed: inset 0 1px 3px rgb(0 0 0 / .28), 0 0 1.47px var(--bv-out);
+  --shadow-pressed-float: inset 0 2px 4px rgb(0 0 0 / .3), 0 0 1.47px var(--bv-out);
+  --shadow-thumb: inset 0 1px 0 #fff, 0 0 1.5px rgb(0 0 0 / .45);
+  --shadow-group-float: 0 2px 5px rgb(0 0 0 / .18), 0 8px 14px -6px rgb(0 0 0 / .3);
+  /* DESIGN 6: 2 px accent-strong focus ring = 1 px border-ring + 1 px here, soft halo outside. */
+  --shadow-ring: 0 0 0 1px var(--ring), 0 0 0 4px var(--ring-soft);
+  /* DESIGN 2.7: the only two plain shadows besides the primary-button inset. */
+  --shadow-selected: 0 1px 1px rgba(0, 0, 0, 0.08);
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-ring-error: 0 0 0 3px var(--destructive-soft);
+  --color-bv-out: var(--bv-out);
+  --color-bv-top: var(--bv-top);
+  --color-bv-ring: var(--bv-ring);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-hover: var(--primary-hover);
+  --color-brand-soft-border: var(--brand-soft-border);
+  --color-brand-soft-text: var(--brand-soft-text);
+  --color-logo: var(--logo);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-disabled-text: var(--disabled-text);
+  --color-success-border: var(--success-border);
+  --color-info-border: var(--info-border);
+  --color-nav-divider: var(--nav-divider);
+  --color-nav-text-2: var(--nav-text-2);
+  --color-nav-label: var(--nav-label);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    font-size: 14px; /* DESIGN 2.6: body text is 14 */
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2 {
+    letter-spacing: -0.02em;
+  }
+}
+
+/* DESIGN 2.6: every number is mono with tabular digits (class `.m` in the canvas). */
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

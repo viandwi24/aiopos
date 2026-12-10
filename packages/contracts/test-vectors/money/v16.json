@@ -1,0 +1,96 @@
+{
+  "id": "V16",
+  "description": "Refund dengan pembulatan negatif: baris kecil terakhir tetap bernilai (Rp400 - Rp15 = Rp385), bukan Rp0 yang membuat pesanan tertahan refund sebagian",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 10000,
+        "qty_milli": 1000
+      },
+      {
+        "unit_price": 400,
+        "qty_milli": 1000
+      }
+    ],
+    "tax_rate_bp": 0,
+    "rounding_mode": "nearest",
+    "rounding_unit": 1000
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 10000,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 10000
+      },
+      {
+        "gross": 400,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 400
+      }
+    ],
+    "subtotal": 10400,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 0,
+    "rounding": -400,
+    "total": 10000
+  },
+  "refunds": [
+    {
+      "lines": [
+        {
+          "line": 0,
+          "qty_milli": 1000
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 10000,
+            "tax": 0
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          }
+        ],
+        "lines_amount": 10000,
+        "service_charge": 0,
+        "tax": 0,
+        "rounding": -385,
+        "total": 9615,
+        "full": false
+      }
+    },
+    {
+      "lines": [
+        {
+          "line": 1,
+          "qty_milli": 1000
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 0,
+            "tax": 0
+          },
+          {
+            "amount": 400,
+            "tax": 0
+          }
+        ],
+        "lines_amount": 400,
+        "service_charge": 0,
+        "tax": 0,
+        "rounding": -15,
+        "total": 385,
+        "full": true
+      }
+    }
+  ]
+}

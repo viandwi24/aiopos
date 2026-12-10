@@ -1,0 +1,11 @@
+#!/bin/sh
+# Format and lint staged files only. Installed by `bun run setup`.
+set -e
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$staged" ] && exit 0
+ts=$(echo "$staged" | grep -E '\.(ts|js|json|svelte)$' || true)
+go=$(echo "$staged" | grep -E '\.go$' || true)
+[ -n "$ts" ] && bunx biome check --write --no-errors-on-unmatched $ts && git add $ts
+[ -n "$go" ] && gofmt -w $go && git add $go
+if echo "$staged" | grep -qE '(^|/)\.env$'; then echo "Refusing to commit .env"; exit 1; fi
+exit 0

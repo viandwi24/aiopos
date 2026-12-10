@@ -1,0 +1,126 @@
+{
+  "id": "V17",
+  "description": "Refund dengan pembulatan positif (ke atas Rp1.000): bagian pembulatan per baris dibagi lagi per jumlah secara kumulatif, sebagian lalu penuh, total refund sama dengan yang dibayar",
+  "input": {
+    "lines": [
+      {
+        "unit_price": 3300,
+        "qty_milli": 3000
+      },
+      {
+        "unit_price": 1500,
+        "qty_milli": 1000
+      }
+    ],
+    "tax_rate_bp": 0,
+    "rounding_mode": "up",
+    "rounding_unit": 1000
+  },
+  "expected": {
+    "lines": [
+      {
+        "gross": 9900,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 9900
+      },
+      {
+        "gross": 1500,
+        "line_discount": 0,
+        "order_discount_alloc": 0,
+        "net": 1500
+      }
+    ],
+    "subtotal": 11400,
+    "discount_total": 0,
+    "order_discount": 0,
+    "service_charge_total": 0,
+    "tax_total": 0,
+    "rounding": 600,
+    "total": 12000
+  },
+  "refunds": [
+    {
+      "lines": [
+        {
+          "line": 0,
+          "qty_milli": 1000
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 3300,
+            "tax": 0
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          }
+        ],
+        "lines_amount": 3300,
+        "service_charge": 0,
+        "tax": 0,
+        "rounding": 174,
+        "total": 3474,
+        "full": false
+      }
+    },
+    {
+      "lines": [
+        {
+          "line": 0,
+          "qty_milli": 1500
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 4950,
+            "tax": 0
+          },
+          {
+            "amount": 0,
+            "tax": 0
+          }
+        ],
+        "lines_amount": 4950,
+        "service_charge": 0,
+        "tax": 0,
+        "rounding": 260,
+        "total": 5210,
+        "full": false
+      }
+    },
+    {
+      "lines": [
+        {
+          "line": 0,
+          "qty_milli": 500
+        },
+        {
+          "line": 1,
+          "qty_milli": 1000
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "amount": 1650,
+            "tax": 0
+          },
+          {
+            "amount": 1500,
+            "tax": 0
+          }
+        ],
+        "lines_amount": 3150,
+        "service_charge": 0,
+        "tax": 0,
+        "rounding": 166,
+        "total": 3316,
+        "full": true
+      }
+    }
+  ]
+}
