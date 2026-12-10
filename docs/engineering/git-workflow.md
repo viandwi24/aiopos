@@ -36,4 +36,4 @@ release-please membuka PR rilis per komponen dari komit di `main`. Menggabungkan
 |---|---|
 | `pre-commit` | Biome dan gofmt pada berkas yang di-stage; menolak `.env` |
 | `commit-msg` | commitlint |
-| `pre-push` | Menolak push dari `main`; menjalankan `bun run check:changed` |
+| `pre-push` | Menjalankan `bun run check:changed` (push langsung ke `main` diizinkan sejak 10 Desember 2026) |

@@ -13,7 +13,7 @@ Tiga komponen dirilis dengan irama berbeda: API (sering), aplikasi kasir (lewat 
 1. **Trunk + PR.** Semua kerja di cabang `<tipe>/<ID>-<ringkas>` dari `main`, digabung lewat PR dengan squash. Tidak ada cabang `dev` atau `release` permanen. Pekerjaan yang belum siap disembunyikan dengan flag fitur.
 2. **Conventional Commits** untuk judul PR (yang menjadi komit squash). Scope = area kode (`commitlint.config.ts`). Dicek di hook `commit-msg` dan di CI.
 3. **release-please** dengan manifest untuk komponen `api`, `pos`, `web`. Tag: `api-vX.Y.Z`, `pos-vX.Y.Z`, `web-vX.Y.Z`. Tag memicu workflow deploy.
-4. **Perlindungan `main`**: wajib PR, CI hijau, satu persetujuan (dua untuk area di CODEOWNERS), tanpa force push. Butuh GitHub Team untuk repo privat (Q14); sampai itu, hook `pre-push` menolak push ke `main`, dan hook agent menolak hal yang sama.
+4. **Perlindungan `main`**: wajib PR, CI hijau, satu persetujuan (dua untuk area di CODEOWNERS), tanpa force push. Butuh GitHub Team untuk repo privat (Q14); sejak 10 Desember 2026 pemilik memutuskan push langsung ke `main` diizinkan tanpa PR; hook `pre-push` hanya menjalankan pemeriksaan.
 
 ## Alternatif yang dipertimbangkan
 - **Changesets.** Bagus untuk paket npm, tetapi API Go tidak punya package.json yang dipublikasi, dan butuh langkah manual per PR.
