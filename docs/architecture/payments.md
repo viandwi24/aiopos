@@ -37,6 +37,8 @@ type Provider interface {
 
 Adaptor tidak tahu apa pun tentang pesanan, shift, atau laporan. Ia hanya menerjemahkan antara model kita dan API penyedia.
 
+Kemampuan opsional dipisah sebagai antarmuka kecil: `RefDeriver`, `Simulable`, `SettlementSource` (`FetchSettlement`), dan `Refunder` (CORE-38: `Refund(ctx, RefundRequest) (RefundResult, error)`; refund pembayaran nyata bisa `pending`). Penyedia yang bekerja lewat akun milik usaha (Piti) juga mengimplementasikan `AccountBound{ForAccount(Account) (Provider, error)}`: registry menyimpan satu cetakan per kode, dan alur tagihan, rute, tarikan pencairan, serta webhook mengikatnya ke akun usaha di dalam `tenant.Tx` (akun harus `active`, modul yang diperlukan menyala). Cetakan yang belum terikat menolak membuat tagihan. Tidak ada akun aktif menghasilkan 422 `payment_account_not_ready` dengan pesan bahasa Indonesia, bukan gagal penyedia, sehingga cadangan tidak dipicu oleh usaha yang belum aktivasi. Mock dan mock2 tidak terikat akun dan tidak berubah.
+
 ## 3. Alur QRIS dinamis
 
 ```
@@ -78,6 +80,9 @@ Perangkat                Server                         Penyedia
 1. Refund mencatat uang keluar per metode di `refund_payments`.
 2. Bawaan: dibagi ke metode asal sebanding nominalnya. Kasir boleh mengarahkan seluruhnya ke tunai.
 3. Untuk QRIS: jika adaptor punya kapabilitas `Refund`, server memanggil penyedia dan mencatat `manual = false`. Jika tidak, refund dicatat sebagai pengembalian manual dan layar kasir menyatakannya. **Di MVP diasumsikan manual** sampai penyedia QRIS dipilih (Q3).
+4. **Refund ke penyedia (CORE-38, migrasi 0072).** Refund kasir tetap mutasi `refund.create` yang hanya menulis baris baru (ADR-0007) dan tidak menunggu penyedia, jadi refund offline tidak pernah terblokir. Inti penjualan menerbitkan `refund.created` di transaksi yang sama; langganan inti `payments.provider_refunds` (di `core/payments/refunds.go`) mengantrekan satu baris `payment_provider_refunds` per tagihan QRIS yang dibayar penyedia berkapabilitas `Refund` (nominal dibagi ke tagihan paling lama dulu, tidak melebihi `captured_amount` dikurangi yang sudah diminta). Bagian refund yang dikembalikan tunai atau lewat metode lain tidak diantrekan. Id baris adalah uuid v5 dari (id refund, id tagihan), dan itulah `Idempotency-Key` ke penyedia, jadi pengulangan mutasi, event, atau job tidak menghasilkan refund kedua.
+5. Pekerja (`RunRefundWorker`, tiap menit, di luar transaksi basis data) memanggil `Refunder.Refund`. Jawaban `pending` dibiarkan `pending` dan ditanyakan lagi lewat `RefundQuerier.QueryRefund` (10 menit sekali) sampai `succeeded` atau `failed`: refund Piti nyata diproses Piti secara manual dan diambil dari saldo yang belum cair (`docs/research/piti-gateway.md`). Gagal sementara (429, 5xx, putus, batas waktu, 422 `insufficient_balance` karena saldo belum cair, 409 `idempotency_in_progress`) diulang dengan jeda berlipat (tertinggi 6 jam) dan kunci yang sama sampai 7 hari sejak baris dibuat, bukan jumlah percobaan. Penolakan pasti (400, 401, 403, 404, 422 selain saldo, akun penyedia nonaktif) menjadi `needs_attention` dengan `definite`; jawaban `failed` dari Piti membuat baris percobaan baru (kolom `attempt`, kunci baru, baris lama `retried`) otomatis sampai 5 percobaan, lalu `needs_attention`. Pemilik mengulang lewat `POST /v1/payments/provider-refunds/{id}/retry`: penolakan pasti memakai baris dan Idempotency-Key baru (kunci lama akan mengulang penolakan yang sama), yang tidak pasti diantrekan ulang dengan kunci yang sama. Ada log peringatan dan audit `payment.provider_refund_attention` / `payment.provider_refund_retry`, daftar di `GET /v1/payments/provider-refunds` (dengan `needs_attention` untuk lencana). Baris `payment_provider_refunds` adalah status sisi penyedia, bukan catatan uang, jadi boleh berubah status; uangnya tercatat di `refund_payments`, yang tetap hanya-tambah.
+6. Yang belum: `refund_payments.manual` tetap `true` (kolom hanya-tambah; status penyedia ada di tabel di atas), notifikasi `refund.succeeded` dan `refund.failed` dari Piti masih diabaikan (status diperbarui dengan polling), dan layar kasir belum menampilkan status refund penyedia.
 4. Refund tunai mengurangi kas seharusnya di shift yang terbuka saat refund dilakukan.
 
 ## 6. Rute dan cadangan (PKG-03, Tahap 3)
@@ -85,6 +90,8 @@ Perangkat                Server                         Penyedia
 Tabel `payment_routes` menyimpan rute per usaha dan metode QRIS: baris prioritas 1 = penyedia utama, prioritas 2 = cadangan (opsional), `fallback_on` = kapan cadangan boleh dipakai. Tanpa baris, usaha memakai penyedia bawaan server (`PAYMENT_PROVIDER`), jadi perilaku MVP tidak berubah. Rute per outlet belum dibuat (kolom `outlet_id` tetap kosong).
 
 Daftar penyedia (registry) ada di server: tiap penyedia yang dikonfigurasi didaftarkan dengan kodenya, dan satu antarmuka sama dipakai untuk semuanya. Penyedia kedua yang ada saat ini adalah `mock2` (tiruan dengan header, rahasia, dan bentuk notifikasi sendiri, hanya untuk membuktikan abstraksi). Notifikasi masuk lewat `POST /v1/webhooks/payments/{provider}`; penyedia dipilih dari alamatnya, bukan dari isi.
+
+Piti (`piti`, `piti_own`, ADR-0023): `provider_ref` adalah id pembayaran Piti, tidak bisa diturunkan dari id kita (bukan `RefDeriver`), dan Piti tidak punya pembatalan tagihan (`Cancel` dan `CancelTombstone` mati). Akibatnya cadangan hanya dipakai setelah gagal pasti (401, 403, 400, 422, 429, 502 `payment_unavailable`), tidak pernah setelah timeout, apa pun `fallback_on`. Mengutamakan Piti dengan cadangan `mock`/penyedia lain aman dengan aturan itu.
 
 ### Aturan cadangan (mencegah tagihan ganda)
 
@@ -112,7 +119,7 @@ Kasir hanya pernah melihat satu kode QR. Karena itu satu-satunya cara uang pelan
 ## 8. Yang tidak kami lakukan
 
 - Menyimpan nomor kartu, CVV, atau data kartu apa pun. Pembayaran kartu diproses di mesin EDC terpisah dan hanya dicatat. Ini menjaga sistem kami di luar lingkup sertifikasi data kartu.
-- Menyimpan rahasia API penyedia di database. Kolom `credentials_ref` hanya menyimpan rujukan ke secret manager.
+- Menyimpan rahasia API penyedia di database dalam bentuk terbaca. Kunci platform (`PITI_API_KEY`) hanya ada di lingkungan server. Satu pengecualian sempit (CORE-38, modul `payments.piti_own`): kunci API dan rahasia webhook milik usaha disimpan **tersegel** AES-256-GCM (`credentials_ciphertext`, `webhook_secret_ciphertext`), dengan kunci utama `PAYMENT_CREDENTIALS_KEY` dari lingkungan server, id kunci per baris untuk rotasi, id kunci, `business_id`, id akun, dan nama kolom ikut sebagai data tambahan terautentikasi (ciphertext yang disalin ke akun atau kolom lain gagal dibuka), dan 4 karakter terakhir (`api_key_last4`) untuk tampilan. Kunci tidak pernah dikembalikan API, dicatat di log, atau masuk audit. Kolom `credentials_ref` tetap untuk rujukan secret manager.
 - Menahan uang pelanggan. Dana mengalir dari penyedia langsung ke rekening usaha sesuai kontrak usaha dengan penyedia. Model kontrak ini perlu dipastikan saat memilih penyedia (Q3).
 
 ## 9. Kriteria memilih penyedia QRIS (Q3)

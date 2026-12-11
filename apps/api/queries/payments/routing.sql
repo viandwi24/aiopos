@@ -46,3 +46,10 @@ order by seq;
 -- name: LastAttemptSeq :one
 select coalesce(max(seq), 0)::int from payment_intent_attempts
 where business_id = @business_id and intent_id = @intent_id;
+
+-- name: DeleteRoutesToProvider :many
+-- A business-wide route that names a provider the business can no longer use is removed (the method falls back to the
+-- server default, which the owner sees on the routes screen); returns the methods it was for.
+delete from payment_routes
+where business_id = @business_id and outlet_id is null and provider_code = @provider_code
+returning method_code;

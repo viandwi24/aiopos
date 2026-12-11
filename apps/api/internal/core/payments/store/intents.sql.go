@@ -41,7 +41,7 @@ update payment_intents
 set status = 'captured', captured_amount = $1, captured_at = $2,
     late_capture = (status <> 'pending'), updated_at = now()
 where business_id = $3 and id = $4 and status <> 'captured'
-returning id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at
+returning id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at, qr_expires_at
 `
 
 type CaptureIntentParams struct {
@@ -82,6 +82,7 @@ func (q *Queries) CaptureIntent(ctx context.Context, arg CaptureIntentParams) (P
 		&i.ClosedAt,
 		&i.LateCapture,
 		&i.UpdatedAt,
+		&i.QrExpiresAt,
 	)
 	return i, err
 }
@@ -89,7 +90,7 @@ func (q *Queries) CaptureIntent(ctx context.Context, arg CaptureIntentParams) (P
 const closeIntent = `-- name: CloseIntent :one
 update payment_intents set status = $1, closed_at = now(), updated_at = now()
 where business_id = $2 and id = $3 and status = 'pending'
-returning id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at
+returning id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at, qr_expires_at
 `
 
 type CloseIntentParams struct {
@@ -123,6 +124,7 @@ func (q *Queries) CloseIntent(ctx context.Context, arg CloseIntentParams) (Payme
 		&i.ClosedAt,
 		&i.LateCapture,
 		&i.UpdatedAt,
+		&i.QrExpiresAt,
 	)
 	return i, err
 }
@@ -130,7 +132,7 @@ func (q *Queries) CloseIntent(ctx context.Context, arg CloseIntentParams) (Payme
 const expireDueIntents = `-- name: ExpireDueIntents :many
 update payment_intents set status = 'expired', closed_at = now(), updated_at = now()
 where business_id = $1 and status = 'pending' and expires_at <= now()
-returning id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at
+returning id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at, qr_expires_at
 `
 
 // Pending intents past their expiry in this business (lazy expiry on read, and the sweep job).
@@ -164,6 +166,7 @@ func (q *Queries) ExpireDueIntents(ctx context.Context, businessID uuid.UUID) ([
 			&i.ClosedAt,
 			&i.LateCapture,
 			&i.UpdatedAt,
+			&i.QrExpiresAt,
 		); err != nil {
 			return nil, err
 		}
@@ -221,7 +224,7 @@ func (q *Queries) GetInboxByEvent(ctx context.Context, arg GetInboxByEventParams
 }
 
 const getIntent = `-- name: GetIntent :one
-select id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at from payment_intents
+select id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at, qr_expires_at from payment_intents
 where business_id = $1 and id = $2
 `
 
@@ -254,12 +257,13 @@ func (q *Queries) GetIntent(ctx context.Context, arg GetIntentParams) (PaymentIn
 		&i.ClosedAt,
 		&i.LateCapture,
 		&i.UpdatedAt,
+		&i.QrExpiresAt,
 	)
 	return i, err
 }
 
 const getIntentForUpdate = `-- name: GetIntentForUpdate :one
-select id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at from payment_intents
+select id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at, qr_expires_at from payment_intents
 where business_id = $1 and id = $2
 for update
 `
@@ -293,6 +297,7 @@ func (q *Queries) GetIntentForUpdate(ctx context.Context, arg GetIntentForUpdate
 		&i.ClosedAt,
 		&i.LateCapture,
 		&i.UpdatedAt,
+		&i.QrExpiresAt,
 	)
 	return i, err
 }
@@ -544,7 +549,7 @@ func (q *Queries) InsertResolution(ctx context.Context, arg InsertResolutionPara
 }
 
 const listIntents = `-- name: ListIntents :many
-select id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at from payment_intents
+select id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at, qr_expires_at from payment_intents
 where business_id = $1
   and ($2::text is null or status = $2::text)
   and ($3::uuid[] is null or outlet_id = any($3::uuid[]))
@@ -601,6 +606,7 @@ func (q *Queries) ListIntents(ctx context.Context, arg ListIntentsParams) ([]Pay
 			&i.ClosedAt,
 			&i.LateCapture,
 			&i.UpdatedAt,
+			&i.QrExpiresAt,
 		); err != nil {
 			return nil, err
 		}
@@ -613,7 +619,7 @@ func (q *Queries) ListIntents(ctx context.Context, arg ListIntentsParams) ([]Pay
 }
 
 const listResolvedOrphans = `-- name: ListResolvedOrphans :many
-select i.id, i.business_id, i.outlet_id, i.device_id, i.order_id, i.method_code, i.provider_code, i.amount, i.status, i.provider_ref, i.qr_payload, i.expires_at, i.captured_at, i.payment_id, i.created_by, i.created_at, i.captured_amount, i.closed_at, i.late_capture, i.updated_at, r.action, r.order_id as resolved_order_id, r.payment_id as resolved_payment_id,
+select i.id, i.business_id, i.outlet_id, i.device_id, i.order_id, i.method_code, i.provider_code, i.amount, i.status, i.provider_ref, i.qr_payload, i.expires_at, i.captured_at, i.payment_id, i.created_by, i.created_at, i.captured_amount, i.closed_at, i.late_capture, i.updated_at, i.qr_expires_at, r.action, r.order_id as resolved_order_id, r.payment_id as resolved_payment_id,
        r.note, r.resolved_by, r.resolved_at
 from payment_orphan_resolutions r
 join payment_intents i on i.business_id = r.business_id and i.id = r.intent_id
@@ -668,6 +674,7 @@ func (q *Queries) ListResolvedOrphans(ctx context.Context, arg ListResolvedOrpha
 			&i.PaymentIntent.ClosedAt,
 			&i.PaymentIntent.LateCapture,
 			&i.PaymentIntent.UpdatedAt,
+			&i.PaymentIntent.QrExpiresAt,
 			&i.Action,
 			&i.ResolvedOrderID,
 			&i.ResolvedPaymentID,
@@ -686,7 +693,7 @@ func (q *Queries) ListResolvedOrphans(ctx context.Context, arg ListResolvedOrpha
 }
 
 const listUnresolvedOrphans = `-- name: ListUnresolvedOrphans :many
-select i.id, i.business_id, i.outlet_id, i.device_id, i.order_id, i.method_code, i.provider_code, i.amount, i.status, i.provider_ref, i.qr_payload, i.expires_at, i.captured_at, i.payment_id, i.created_by, i.created_at, i.captured_amount, i.closed_at, i.late_capture, i.updated_at from payment_intents i
+select i.id, i.business_id, i.outlet_id, i.device_id, i.order_id, i.method_code, i.provider_code, i.amount, i.status, i.provider_ref, i.qr_payload, i.expires_at, i.captured_at, i.payment_id, i.created_by, i.created_at, i.captured_amount, i.closed_at, i.late_capture, i.updated_at, i.qr_expires_at from payment_intents i
 where i.business_id = $1 and i.status = 'captured' and i.payment_id is null
   and (i.late_capture or i.captured_amount <> i.amount or i.captured_at < $2)
   and ($3::uuid[] is null or i.outlet_id = any($3::uuid[]))
@@ -734,6 +741,7 @@ func (q *Queries) ListUnresolvedOrphans(ctx context.Context, arg ListUnresolvedO
 			&i.ClosedAt,
 			&i.LateCapture,
 			&i.UpdatedAt,
+			&i.QrExpiresAt,
 		); err != nil {
 			return nil, err
 		}
@@ -768,15 +776,64 @@ func (q *Queries) LookupIntentByProviderRef(ctx context.Context, arg LookupInten
 	return i, err
 }
 
+const renewIntentQR = `-- name: RenewIntentQR :one
+update payment_intents set qr_payload = $1, qr_expires_at = $2, updated_at = now()
+where business_id = $3 and id = $4 and status = 'pending' and provider_ref is not null
+returning id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at, qr_expires_at
+`
+
+type RenewIntentQRParams struct {
+	QrPayload   pgtype.Text
+	QrExpiresAt *time.Time
+	BusinessID  uuid.UUID
+	ID          uuid.UUID
+}
+
+// A new QR for the same charge (the provider made one; the payment of an earlier QR is still credited once).
+func (q *Queries) RenewIntentQR(ctx context.Context, arg RenewIntentQRParams) (PaymentIntent, error) {
+	row := q.db.QueryRow(ctx, renewIntentQR,
+		arg.QrPayload,
+		arg.QrExpiresAt,
+		arg.BusinessID,
+		arg.ID,
+	)
+	var i PaymentIntent
+	err := row.Scan(
+		&i.ID,
+		&i.BusinessID,
+		&i.OutletID,
+		&i.DeviceID,
+		&i.OrderID,
+		&i.MethodCode,
+		&i.ProviderCode,
+		&i.Amount,
+		&i.Status,
+		&i.ProviderRef,
+		&i.QrPayload,
+		&i.ExpiresAt,
+		&i.CapturedAt,
+		&i.PaymentID,
+		&i.CreatedBy,
+		&i.CreatedAt,
+		&i.CapturedAmount,
+		&i.ClosedAt,
+		&i.LateCapture,
+		&i.UpdatedAt,
+		&i.QrExpiresAt,
+	)
+	return i, err
+}
+
 const setIntentCharge = `-- name: SetIntentCharge :one
-update payment_intents set provider_ref = $1, qr_payload = $2, updated_at = now()
-where business_id = $3 and id = $4 and provider_ref is null and provider_code = $5
-returning id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at
+update payment_intents set provider_ref = $1, qr_payload = $2, qr_expires_at = $3, updated_at = now()
+where business_id = $4 and id = $5 and provider_ref is null and provider_code = $6
+returning id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at, qr_expires_at
 `
 
 type SetIntentChargeParams struct {
 	ProviderRef  pgtype.Text
 	QrPayload    pgtype.Text
+	QrExpiresAt  *time.Time
 	BusinessID   uuid.UUID
 	ID           uuid.UUID
 	ProviderCode string
@@ -788,6 +845,7 @@ func (q *Queries) SetIntentCharge(ctx context.Context, arg SetIntentChargeParams
 	row := q.db.QueryRow(ctx, setIntentCharge,
 		arg.ProviderRef,
 		arg.QrPayload,
+		arg.QrExpiresAt,
 		arg.BusinessID,
 		arg.ID,
 		arg.ProviderCode,
@@ -814,6 +872,7 @@ func (q *Queries) SetIntentCharge(ctx context.Context, arg SetIntentChargeParams
 		&i.ClosedAt,
 		&i.LateCapture,
 		&i.UpdatedAt,
+		&i.QrExpiresAt,
 	)
 	return i, err
 }

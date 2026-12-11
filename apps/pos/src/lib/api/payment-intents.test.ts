@@ -63,10 +63,37 @@ describe("payment intents API", () => {
       intent: { status: "captured", captured_amount: 49_000 },
     });
     await api.cancel("i-1");
+    await api.renew("i-1");
     expect(calls.map((c) => `${c.method} ${new URL(c.url).pathname}`)).toEqual([
       "GET /v1/payment-intents/i-1",
       "POST /v1/payment-intents/i-1/cancel",
+      "POST /v1/payment-intents/i-1/renew-qr",
     ]);
+  });
+
+  test("qr_expires_at is read when the server sends it, null otherwise", () => {
+    expect(readIntent({ ...INTENT, qr_expires_at: "2026-06-01T10:03:00Z" })?.qr_expires_at).toBe(
+      "2026-06-01T10:03:00Z",
+    );
+    expect(readIntent({ ...INTENT, qr_expires_at: null })?.qr_expires_at).toBeNull();
+    expect(readIntent(INTENT)?.qr_expires_at).toBeNull();
+  });
+
+  test("definite refusal codes get their own reason, other 422 stay refused", async () => {
+    const input = { id: "i", order_id: "o", method_code: "qris", amount: 1, actor_id: "m" };
+    const code = (c: string) => ({ code: c, title: "x" });
+    expect(await fake(422, code("payment_account_not_ready")).api.create(input)).toEqual({
+      ok: false,
+      reason: "not_ready",
+    });
+    expect(await fake(422, code("payment_method_unsupported")).api.create(input)).toEqual({
+      ok: false,
+      reason: "unsupported",
+    });
+    expect(await fake(422, code("unknown_actor")).api.create(input)).toEqual({
+      ok: false,
+      reason: "refused",
+    });
   });
 
   test("status codes become reasons", async () => {

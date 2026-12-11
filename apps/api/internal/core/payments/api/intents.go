@@ -58,6 +58,7 @@ type Intent struct {
 	QRPayload                                   string
 	LateCapture                                 bool
 	ExpiresAt, CreatedAt                        time.Time
+	QRExpiresAt                                 *time.Time // when the QR itself stops working (Piti: minutes); nil: with the intent
 	CapturedAt, ClosedAt                        *time.Time
 	PaymentID                                   *uuid.UUID
 }
@@ -142,6 +143,8 @@ type Intents interface {
 	Create(ctx context.Context, d Device, in CreateIntent) (it Intent, created bool, err error)
 	Get(ctx context.Context, d Device, id uuid.UUID) (Intent, error)
 	Cancel(ctx context.Context, d Device, id uuid.UUID) (Intent, error)
+	// RenewQR gives a pending intent a current QR for the same charge (ErrQRNotRenewable when its provider has no such call).
+	RenewQR(ctx context.Context, d Device, id uuid.UUID) (Intent, error)
 	// HandleWebhook stores, verifies and applies one provider notification. The business comes
 	// from the intent the notification names. Duplicates are no-ops.
 	HandleWebhook(ctx context.Context, provider string, h http.Header, body []byte) error
@@ -156,3 +159,6 @@ type Intents interface {
 	// SimulateWithFee is Simulate with the fee the mock provider reports for a paid notification (nil: none).
 	SimulateWithFee(ctx context.Context, businessID, intentID uuid.UUID, outcome string, amount, fee *int64) (Intent, error)
 }
+
+// ErrQRNotRenewable: the intent is not pending, has no charge yet, or its provider's QR does not expire early.
+var ErrQRNotRenewable = apperr.New(apperr.KindConflict, "qr_not_renewable", "QR tidak bisa diperbarui")

@@ -46,4 +46,6 @@ export const MODULE_SETUPS: Record<string, ModuleSetup> = Object.fromEntries(
 /** Modules that deliberately use the generic card, with the reason. */
 export const GENERIC_MODULES: Record<string, string> = {
   "example.note": "Example module of the module system; not a real feature of a shop.",
+  "payments.piti_own":
+    "Needs the owner's own Piti account and keys; it is set up at Pembayaran digital (CORE-38), never as a wizard card.",
 };

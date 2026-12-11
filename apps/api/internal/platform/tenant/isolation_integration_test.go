@@ -43,6 +43,8 @@ var lookupPolicies = map[string]string{
 	"receipt_links": "receipt_token_lookup",
 	// One payment intent by its provider charge, for a verified webhook (0026_qris_intents_orphans.sql, CORE-17).
 	"payment_intents": "payment_intent_provider_lookup",
+	// CORE-38: the own-keys webhook finds its account by id before any business is known (0071).
+	"payment_provider_accounts": "payment_account_webhook_lookup",
 	// One table's QR token, for the public order page (0031_fnb_qr_order.sql, MOD-04).
 	"fnb_qr_tables": "qr_token_lookup",
 	// The online shop by slug, an order by tracking token hash and a shipment by courier reference (0055 and 0056, PAR-18).
@@ -71,6 +73,12 @@ var ownerPolicies = map[string]string{
 	// business of an API key by its hash and the businesses with a webhook due; pos_app can only call those functions.
 	"api_key_lookup":   "api_keys",
 	"webhook_due_scan": "webhook_deliveries",
+	// CORE-38 (0072). Each is FOR SELECT TO the owner and true only while its own SECURITY DEFINER function runs
+	// (it sets app.<scan> for that call), so pos_app can only call the functions: scan_provider_refund_due_businesses(),
+	// scan_piti_accounts_due(), piti_merchant_business(), count_piti_registrations(), scan_pending_intent_businesses().
+	"provider_refund_due_scan": "payment_provider_refunds",
+	"piti_account_scan":        "payment_provider_accounts",
+	"pending_intent_scan":      "payment_intents",
 }
 
 // TestEveryTableIsProtectedOrExempt: every table has FORCE RLS with the tenant policy, or is listed

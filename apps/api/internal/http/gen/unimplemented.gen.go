@@ -993,6 +993,10 @@ func (Unimplemented) PostPaymentIntentsIntentIdCancel(w http.ResponseWriter, r *
 	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
 }
 
+func (Unimplemented) PostPaymentIntentsIntentIdRenewQr(w http.ResponseWriter, r *http.Request, intentId openapi_types.UUID) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
 func (Unimplemented) GetPaymentMdr(w http.ResponseWriter, r *http.Request, params GetPaymentMdrParams) {
 	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
 }
@@ -1042,6 +1046,70 @@ func (Unimplemented) PostPaymentsOrphansIntentIdLink(w http.ResponseWriter, r *h
 }
 
 func (Unimplemented) PostPaymentsOrphansIntentIdRefundedOutside(w http.ResponseWriter, r *http.Request, intentId openapi_types.UUID, params PostPaymentsOrphansIntentIdRefundedOutsideParams) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) GetPaymentsPitiMerchant(w http.ResponseWriter, r *http.Request, params GetPaymentsPitiMerchantParams) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) PostPaymentsPitiMerchant(w http.ResponseWriter, r *http.Request, params PostPaymentsPitiMerchantParams) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) PostPaymentsPitiMerchantAgreementLink(w http.ResponseWriter, r *http.Request, params PostPaymentsPitiMerchantAgreementLinkParams) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) PostPaymentsPitiMerchantDocuments(w http.ResponseWriter, r *http.Request, params PostPaymentsPitiMerchantDocumentsParams) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) PutPaymentsPitiMerchantPayoutAccount(w http.ResponseWriter, r *http.Request, params PutPaymentsPitiMerchantPayoutAccountParams) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) PostPaymentsPitiMerchantRefresh(w http.ResponseWriter, r *http.Request, params PostPaymentsPitiMerchantRefreshParams) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) PostPaymentsPitiMerchantSubmit(w http.ResponseWriter, r *http.Request, params PostPaymentsPitiMerchantSubmitParams) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) GetPaymentsPitiMerchantVerification(w http.ResponseWriter, r *http.Request, params GetPaymentsPitiMerchantVerificationParams) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) PatchPaymentsPitiMerchantVerification(w http.ResponseWriter, r *http.Request, params PatchPaymentsPitiMerchantVerificationParams) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) DeletePaymentsPitiOwn(w http.ResponseWriter, r *http.Request, params DeletePaymentsPitiOwnParams) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) GetPaymentsPitiOwn(w http.ResponseWriter, r *http.Request, params GetPaymentsPitiOwnParams) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) PostPaymentsPitiOwn(w http.ResponseWriter, r *http.Request, params PostPaymentsPitiOwnParams) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) PutPaymentsPitiOwnKeys(w http.ResponseWriter, r *http.Request, params PutPaymentsPitiOwnKeysParams) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) PostPaymentsPitiOwnTest(w http.ResponseWriter, r *http.Request, params PostPaymentsPitiOwnTestParams) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) GetPaymentsProviderRefunds(w http.ResponseWriter, r *http.Request, params GetPaymentsProviderRefundsParams) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) PostPaymentsProviderRefundsIdRetry(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params PostPaymentsProviderRefundsIdRetryParams) {
 	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
 }
 
@@ -1870,6 +1938,10 @@ func (Unimplemented) PostWebhooksMarketplaceProvider(w http.ResponseWriter, r *h
 }
 
 func (Unimplemented) PostWebhooksOnlineOrdersProvider(w http.ResponseWriter, r *http.Request, provider string) {
+	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
+}
+
+func (Unimplemented) PostWebhooksPaymentsPitiAccountId(w http.ResponseWriter, r *http.Request, accountId openapi_types.UUID) {
 	httpx.WriteProblem(w, r, apperr.ErrNotImplemented)
 }
 

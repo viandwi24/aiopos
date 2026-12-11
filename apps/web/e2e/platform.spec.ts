@@ -98,7 +98,9 @@ test("a failed read shows a sentence and a retry that works", async ({ page }) =
   twoHours(api);
   api.tallyFailNext = 500;
   await open(page, api);
-  await expect(page.getByRole("alert")).toContainText("Penjualan belum bisa dimuat");
+  await expect(page.getByTestId("tally-card").getByRole("alert")).toContainText(
+    "Penjualan belum bisa dimuat",
+  );
   await page.getByTestId("tally-card").getByRole("button", { name: "Coba lagi" }).click();
   await expect(page.getByTestId("tally-orders")).toHaveText("3");
 });

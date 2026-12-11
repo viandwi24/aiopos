@@ -13,7 +13,10 @@ export interface PaymentIntent {
   amount: number;
   status: IntentStatus;
   qr_payload: string;
+  /** The sale window: the bill is open until then. */
   expires_at: string;
+  /** When the QR code itself dies (Piti: minutes, much sooner than `expires_at`); null or absent: it lives as long as the bill. */
+  qr_expires_at?: string | null;
   captured_amount: number | null;
 }
 
@@ -30,13 +33,22 @@ export interface CreateIntent {
  * `offline`: no answer. `unavailable`: provider off or failing (503), pick another method. `refused`: 409 / 422
  * (method not QRIS or off, unknown cashier, same id with other content). `not_found`: 404. `failed`: the rest.
  */
-export type IntentFailure = "offline" | "unavailable" | "refused" | "not_found" | "failed";
+export type IntentFailure =
+  | "offline"
+  | "unavailable"
+  | "refused"
+  | "not_ready"
+  | "unsupported"
+  | "not_found"
+  | "failed";
 export type IntentResult = { ok: true; intent: PaymentIntent } | { ok: false; reason: IntentFailure };
 
 export interface IntentApi {
   create(input: CreateIntent): Promise<IntentResult>;
   get(id: string): Promise<IntentResult>;
   cancel(id: string): Promise<IntentResult>;
+  /** `POST .../renew-qr` (CORE-38): a fresh QR for the same bill. `refused` (409): not pending or not renewable. */
+  renew(id: string): Promise<IntentResult>;
 }
 
 export interface IntentApiOptions {
@@ -63,11 +75,23 @@ export function readIntent(d: unknown): PaymentIntent | null {
     status: o.status as IntentStatus,
     qr_payload: o.qr_payload,
     expires_at: o.expires_at,
+    qr_expires_at: typeof o.qr_expires_at === "string" ? o.qr_expires_at : null,
     captured_amount: Number.isSafeInteger(o.captured_amount) ? (o.captured_amount as number) : null,
   };
 }
 
-function failure(status: number): IntentFailure {
+/** The problem `code` of an error answer, or "" when there is none. Exported for tests. */
+export function problemCode(body: unknown): string {
+  const code = body && typeof body === "object" ? (body as { code?: unknown }).code : undefined;
+  return typeof code === "string" ? code : "";
+}
+
+function failure(status: number, body?: unknown): IntentFailure {
+  const code = problemCode(body);
+  // 422 `payment_account_not_ready` (the route's provider has no active account) and `payment_method_unsupported` (the
+  // method is not an active QRIS one) are definite: the owner has to fix something, another method works meanwhile.
+  if (code === "payment_account_not_ready") return "not_ready";
+  if (code === "payment_method_unsupported") return "unsupported";
   if (status === 503) return "unavailable";
   if (status === 404) return "not_found";
   if (status === 409 || status === 422) return "refused";
@@ -91,8 +115,8 @@ export function makeIntentApi(options: IntentApiOptions): IntentApi {
       }
     },
   });
-  const answer = (res: { response: Response; data?: unknown }): IntentResult => {
-    if (!res.response.ok) return { ok: false, reason: failure(res.response.status) };
+  const answer = (res: { response: Response; data?: unknown; error?: unknown }): IntentResult => {
+    if (!res.response.ok) return { ok: false, reason: failure(res.response.status, res.error) };
     const intent = readIntent(res.data);
     return intent ? { ok: true, intent } : { ok: false, reason: "failed" };
   };
@@ -114,6 +138,13 @@ export function makeIntentApi(options: IntentApiOptions): IntentApi {
     async get(id) {
       try {
         return answer(await client.GET("/payment-intents/{intent_id}", path(id)));
+      } catch {
+        return { ok: false, reason: "offline" };
+      }
+    },
+    async renew(id) {
+      try {
+        return answer(await client.POST("/payment-intents/{intent_id}/renew-qr", path(id)));
       } catch {
         return { ok: false, reason: "offline" };
       }

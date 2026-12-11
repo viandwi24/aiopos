@@ -28,6 +28,39 @@ func (q *Queries) DeleteRoutesForMethod(ctx context.Context, arg DeleteRoutesFor
 	return err
 }
 
+const deleteRoutesToProvider = `-- name: DeleteRoutesToProvider :many
+delete from payment_routes
+where business_id = $1 and outlet_id is null and provider_code = $2
+returning method_code
+`
+
+type DeleteRoutesToProviderParams struct {
+	BusinessID   uuid.UUID
+	ProviderCode string
+}
+
+// A business-wide route that names a provider the business can no longer use is removed (the method falls back to the
+// server default, which the owner sees on the routes screen); returns the methods it was for.
+func (q *Queries) DeleteRoutesToProvider(ctx context.Context, arg DeleteRoutesToProviderParams) ([]string, error) {
+	rows, err := q.db.Query(ctx, deleteRoutesToProvider, arg.BusinessID, arg.ProviderCode)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var method_code string
+		if err := rows.Scan(&method_code); err != nil {
+			return nil, err
+		}
+		items = append(items, method_code)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const insertAttempt = `-- name: InsertAttempt :exec
 insert into payment_intent_attempts (id, business_id, intent_id, seq, provider_code, role, outcome, detail)
 values ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -262,7 +295,7 @@ func (q *Queries) ListRoutesForMethod(ctx context.Context, arg ListRoutesForMeth
 const switchIntentProvider = `-- name: SwitchIntentProvider :one
 update payment_intents set provider_code = $1, updated_at = now()
 where business_id = $2 and id = $3 and status = 'pending' and provider_ref is null
-returning id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at
+returning id, business_id, outlet_id, device_id, order_id, method_code, provider_code, amount, status, provider_ref, qr_payload, expires_at, captured_at, payment_id, created_by, created_at, captured_amount, closed_at, late_capture, updated_at, qr_expires_at
 `
 
 type SwitchIntentProviderParams struct {
@@ -296,6 +329,7 @@ func (q *Queries) SwitchIntentProvider(ctx context.Context, arg SwitchIntentProv
 		&i.ClosedAt,
 		&i.LateCapture,
 		&i.UpdatedAt,
+		&i.QrExpiresAt,
 	)
 	return i, err
 }

@@ -20,7 +20,11 @@ const maxWebhookBytes = 64 << 10
 // paymentIntentsHandlers serves QRIS intents for devices, the provider webhook, and the admin
 // intents list and orphan screen (CORE-17, US-064). Who may call is the route policy's.
 type paymentIntentsHandlers struct {
-	svc            payments.Intents
+	svc             payments.Intents
+	accountWebhooks payments.AccountWebhooks
+	// platformLimit is the bucket of the shared Piti address (every business on the platform key sends from the same few
+	// addresses), larger than the per-address bucket of the other providers and of the own-keys addresses.
+	platformLimit  *windowLimiter
 	webhookLimit   *windowLimiter
 	proxyHops      int
 	clientIPHeader string
@@ -29,6 +33,9 @@ type paymentIntentsHandlers struct {
 // PaymentWebhookLimit is how many provider notifications one address may send per minute. The
 // route has no session, so this bounds what a stranger can make the API do.
 const PaymentWebhookLimit = 300
+
+// PaymentPlatformWebhookLimit is the larger bucket of the shared Piti address (CORE-38): many businesses, few sender addresses.
+const PaymentPlatformWebhookLimit = 6000
 
 type apiWithPaymentIntents struct {
 	gen.ServerInterface
@@ -106,9 +113,28 @@ func (a apiWithPaymentIntents) PostPaymentIntentsIntentIdCancel(w http.ResponseW
 	httpx.WriteJSON(w, r, http.StatusOK, toGenIntent(it))
 }
 
+// PostPaymentIntentsIntentIdRenewQr gives a pending intent a current QR (Piti QRs live minutes, the intent 15).
+func (a apiWithPaymentIntents) PostPaymentIntentsIntentIdRenewQr(w http.ResponseWriter, r *http.Request, id uuid.UUID) {
+	d, ok := devicePrincipal(w, r)
+	if !ok {
+		return
+	}
+	it, err := a.svc.RenewQR(r.Context(), d, id)
+	if err != nil {
+		httpx.WriteProblem(w, r, err)
+		return
+	}
+	noStore(w)
+	httpx.WriteJSON(w, r, http.StatusOK, toGenIntent(it))
+}
+
 // PostWebhooksPaymentsProvider takes the raw body: the signature covers its exact bytes.
 func (a apiWithPaymentIntents) PostWebhooksPaymentsProvider(w http.ResponseWriter, r *http.Request, provider string) {
-	if wait, ok := a.webhookLimit.allow(httpx.ClientIP(r, a.clientIPHeader, a.proxyHops)); !ok {
+	limit := a.webhookLimit
+	if provider == "piti" && a.platformLimit != nil {
+		limit = a.platformLimit
+	}
+	if wait, ok := limit.allow(httpx.ClientIP(r, a.clientIPHeader, a.proxyHops)); !ok {
 		httpx.WriteProblem(w, r, apperr.ErrTooManyRequests.WithRetryAfter(wait))
 		return
 	}
@@ -122,6 +148,32 @@ func (a apiWithPaymentIntents) PostWebhooksPaymentsProvider(w http.ResponseWrite
 		return
 	}
 	if err := a.svc.HandleWebhook(r.Context(), provider, r.Header, body); err != nil {
+		httpx.WriteProblem(w, r, err)
+		return
+	}
+	httpx.WriteJSON(w, r, http.StatusOK, map[string]any{"received": true})
+}
+
+// PostWebhooksPaymentsPitiAccountId is the own-keys address of one account (CORE-38): same raw-body rules as above.
+func (a apiWithPaymentIntents) PostWebhooksPaymentsPitiAccountId(w http.ResponseWriter, r *http.Request, accountID uuid.UUID) {
+	if a.accountWebhooks == nil {
+		httpx.WriteProblem(w, r, payments.ErrProviderUnknown)
+		return
+	}
+	if wait, ok := a.webhookLimit.allow(httpx.ClientIP(r, a.clientIPHeader, a.proxyHops)); !ok {
+		httpx.WriteProblem(w, r, apperr.ErrTooManyRequests.WithRetryAfter(wait))
+		return
+	}
+	body, err := io.ReadAll(io.LimitReader(r.Body, maxWebhookBytes+1))
+	if err != nil {
+		httpx.WriteProblem(w, r, apperr.ErrBadRequest)
+		return
+	}
+	if len(body) > maxWebhookBytes {
+		httpx.WriteProblem(w, r, apperr.New(apperr.KindPayloadTooLarge, "payload_too_large", "Notifikasi terlalu besar"))
+		return
+	}
+	if err := a.accountWebhooks.HandleAccountWebhook(r.Context(), payments.ProviderPitiOwn, accountID, r.Header, body); err != nil {
 		httpx.WriteProblem(w, r, err)
 		return
 	}
@@ -253,7 +305,7 @@ func toGenIntent(it payments.Intent) gen.PaymentIntent {
 	return gen.PaymentIntent{
 		Id: it.ID, OrderId: it.OrderID, MethodCode: it.MethodCode, Amount: it.Amount, Status: gen.PaymentIntentStatus(it.Status),
 		QrPayload: it.QRPayload, ExpiresAt: it.ExpiresAt, CapturedAt: it.CapturedAt, CapturedAmount: it.CapturedAmount,
-		PaymentId: it.PaymentID,
+		PaymentId: it.PaymentID, QrExpiresAt: it.QRExpiresAt,
 	}
 }
 

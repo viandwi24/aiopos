@@ -39,6 +39,14 @@ test.describe("atur cepat", () => {
     expect(api.tables).toEqual([]);
   });
 
+  test("CORE-38 the payment step links to Pembayaran digital, where QRIS is turned on", async ({ page }) => {
+    const api = new FakeSetupApi();
+    await open(page, api);
+    await chooseType(page, /Kafe/);
+    await next(page, 3); // type, scale, selling -> payments
+    await expect(page.getByTestId("setup-qris-link")).toHaveAttribute("href", "/admin/pembayaran/digital");
+  });
+
   test("cafe with dine-in and QR: tables 1..10, Meja enabled before Pesan QR", async ({ page }) => {
     const api = new FakeSetupApi();
     await open(page, api);

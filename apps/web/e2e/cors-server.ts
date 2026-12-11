@@ -109,7 +109,15 @@ export async function serveCors(api: FakeCatalogApi, port = 8080): Promise<CorsA
     });
   });
   await new Promise<void>((resolve, reject) => {
-    server.once("error", reject);
+    server.once("error", (error: NodeJS.ErrnoException) =>
+      reject(
+        error.code === "EADDRINUSE"
+          ? new Error(
+              `port ${port} is taken (a dev API running?): the app under test is built for http://localhost:${port}, stop what listens there`,
+            )
+          : error,
+      ),
+    );
     server.listen(port, "localhost", resolve);
   });
   return {

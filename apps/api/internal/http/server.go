@@ -96,6 +96,10 @@ type Deps struct {
 	// screens (PKG-03). Both are needed together; either nil leaves them unimplemented.
 	PaymentRouting   payments.Routing
 	PaymentReconcile payments.Reconciliation
+	// PitiAccounts serves /v1/payments/piti/* (CORE-38): sub-merchant onboarding and own keys. Nil leaves them
+	// unimplemented. PublicBaseURL prefixes the webhook address shown for an own-keys account.
+	PitiAccounts  payments.PitiAccounts
+	PublicBaseURL string
 	// Customers serves /v1/customers and /v1/receivables (CORE-30, CORE-20). Nil leaves them unimplemented.
 	Customers customers.Service
 	// Modules serves the module switches and Tally the daily tally read path. Both are needed together;
@@ -238,9 +242,15 @@ func New(d Deps) http.Handler {
 		api = apiWithDiscountPresets{ServerInterface: api, discountPresetsHandlers: &discountPresetsHandlers{svc: d.DiscountPresets}}
 	}
 	if d.PaymentIntents != nil {
-		api = apiWithPaymentIntents{ServerInterface: api, paymentIntentsHandlers: &paymentIntentsHandlers{
+		h := &paymentIntentsHandlers{
 			svc: d.PaymentIntents, webhookLimit: newWindowLimiter(PaymentWebhookLimit, time.Minute, nil),
-			proxyHops: d.ProxyHops, clientIPHeader: d.ClientIPHeader}}
+			proxyHops: d.ProxyHops, clientIPHeader: d.ClientIPHeader}
+		h.accountWebhooks, _ = d.PaymentIntents.(payments.AccountWebhooks)
+		h.platformLimit = newWindowLimiter(PaymentPlatformWebhookLimit, time.Minute, nil)
+		api = apiWithPaymentIntents{ServerInterface: api, paymentIntentsHandlers: h}
+	}
+	if d.PitiAccounts != nil {
+		api = apiWithPitiAccounts{ServerInterface: api, paymentPitiHandlers: &paymentPitiHandlers{svc: d.PitiAccounts, publicBase: d.PublicBaseURL}}
 	}
 	if d.PaymentRouting != nil && d.PaymentReconcile != nil {
 		api = apiWithPaymentReconcile{ServerInterface: api, paymentReconcileHandlers: &paymentReconcileHandlers{routing: d.PaymentRouting, recon: d.PaymentReconcile}}

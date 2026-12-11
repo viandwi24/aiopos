@@ -23,7 +23,7 @@ test("the steps of #106: a new product, then a second variant, are saved through
   page,
 }) => {
   await page.goto("/admin/produk");
-  await page.getByRole("button", { name: "Produk baru" }).click();
+  await page.getByRole("button", { name: "Produk baru" }).first().click();
   await page.getByLabel("Nama produk").fill("Kopi susu");
   await page.getByLabel("Harga jual").fill("18.000");
   await page.getByRole("button", { name: "Simpan" }).click();

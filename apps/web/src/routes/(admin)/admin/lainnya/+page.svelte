@@ -2,8 +2,11 @@
 // "Lainnya": the rarely used screens (plan and invoices, review of refused sync data, QRIS and reconciliation, audit
 // log, data and keys) behind one menu entry, each with one line saying what it is. Only what the member may open is
 // listed (the same permission rules as the menu); the server still decides on every call.
+import { Badge } from "@pos/ui/ui/badge";
 import { messages } from "#lib";
 import { session } from "#lib/api/session.svelte.js";
+import { refundAttention } from "#lib/piti/attention.svelte.js";
+import { attentionLabel, badgeText } from "#lib/piti/refunds.js";
 import { modulesStore } from "#lib/platform/instance.js";
 import { activeKeys } from "#lib/platform/summary.js";
 import { moreFor } from "#lib/shell/nav.js";
@@ -29,7 +32,12 @@ const items = $derived(moreFor(session.business, undefined, new Set(activeKeys(m
           data-testid="more-item"
           data-nav={item.id}
         >
-          <span class="font-medium">{item.label}</span>
+          <span class="flex items-center gap-2 font-medium">
+            {item.label}
+            {#if item.id === "digital-payments" && badgeText(refundAttention.count)}
+              <Badge variant="destructive" data-testid="more-refund-badge" aria-label={attentionLabel(refundAttention.count)} title={attentionLabel(refundAttention.count)}>{badgeText(refundAttention.count)}</Badge>
+            {/if}
+          </span>
           <span class="text-sm text-foreground-2">{m.moreAbout[item.id as keyof typeof m.moreAbout]}</span>
         </a>
       </li>

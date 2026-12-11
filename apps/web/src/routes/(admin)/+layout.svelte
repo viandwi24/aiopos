@@ -12,6 +12,7 @@ import { AuthApi } from "#lib/auth/api.js";
 import { billingStore } from "#lib/billing/instance.js";
 import TrialBanner from "#lib/billing/trial-banner.svelte";
 import { fill } from "#lib/catalog/text.js";
+import { refundAttention } from "#lib/piti/attention.svelte.js";
 import { modulesStore } from "#lib/platform/instance.js";
 import { businessStore } from "#lib/shell/instance.js";
 import { currentItem } from "#lib/shell/nav.js";
@@ -42,6 +43,9 @@ $effect(() => {
     // Only the owner reads the subscription; for everyone else the banner stays empty.
     billingStore.reset();
     if (session.can("billing.manage")) void billingStore.load();
+    // Only the owner reads Piti refunds (settings.manage); the badge on "Pembayaran digital" stays empty for others.
+    refundAttention.reset();
+    if (session.can("settings.manage")) void refundAttention.load();
   });
 });
 
@@ -62,6 +66,7 @@ async function signOut() {
   modulesStore.reset();
   businessStore.reset();
   billingStore.reset();
+  refundAttention.reset();
   leaving = false;
   drawer = false;
   await goto("/masuk");

@@ -96,6 +96,8 @@ type Config struct {
 	// simulator, default in dev and staging, refused in production) or "none" (QRIS off, default in
 	// production). Real providers are added when chosen (docs/delivery/open-questions.md Q3).
 	PaymentProvider string
+	// Payments is the Piti gateway and the encrypted own-keys settings (CORE-38, config_payments.go).
+	Payments PaymentsConfig
 	// PaymentMockWebhookSecret signs mock webhooks (PAYMENT_MOCK_WEBHOOK_SECRET). Dev has a default;
 	// staging must set its own.
 	PaymentMockWebhookSecret string
@@ -194,6 +196,8 @@ type Config struct {
 const (
 	PaymentProviderMock = "mock"
 	PaymentProviderNone = "none"
+	// PaymentProviderPiti: Piti by Layerbeat is the server default (needs PITI_API_KEY, CORE-38).
+	PaymentProviderPiti = "piti"
 )
 
 // Payment defaults, assumed until a provider is chosen (docs/PROJECT.md, assumptions).
@@ -399,9 +403,12 @@ func Load(getenv func(string) string) (Config, error) {
 		} else if c.Env != EnvDev && c.PaymentMockWebhookSecret == devMockWebhookSecret {
 			errs = append(errs, errors.New("PAYMENT_MOCK_WEBHOOK_SECRET must not be the dev default outside dev"))
 		}
+	case PaymentProviderPiti:
+		// Credentials are checked with the rest of the Piti settings below.
 	default:
-		errs = append(errs, fmt.Errorf("PAYMENT_PROVIDER must be %s or %s, got %q", PaymentProviderMock, PaymentProviderNone, c.PaymentProvider))
+		errs = append(errs, fmt.Errorf("PAYMENT_PROVIDER must be %s, %s or %s, got %q", PaymentProviderMock, PaymentProviderPiti, PaymentProviderNone, c.PaymentProvider))
 	}
+	c.Payments = loadPayments(get, c.Env, c.PaymentProvider == PaymentProviderPiti, &errs)
 	// The second payment sandbox provider (PKG-03): same rule as the first mock, but never the default provider.
 	c.PaymentMock2WebhookSecret = get("PAYMENT_MOCK2_WEBHOOK_SECRET", "")
 	if v, err := strconv.ParseBool(get("PAYMENT_MOCK2_ENABLED", strconv.FormatBool(c.Env == EnvDev))); err != nil {

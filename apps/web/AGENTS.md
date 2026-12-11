@@ -76,6 +76,7 @@ sign-up. The cashier is NOT here; it is `apps/pos`.
   per-row errors, then the same file and choices committed under one Idempotency-Key.
 - `src/lib/payment-methods/`: the "Metode pembayaran" tab of `/admin/pengaturan` (CORE-18): order with up/down
   (`PUT /payment-methods/order`), on/off, new manual method. `methodName` also names codes on orders and shifts.
+- `src/lib/piti/`: "Pembayaran digital (QRIS)" (CORE-38, `/admin/pembayaran/digital`, `/piti-sendiri`, owner only): `rules.ts` (status of the card, stepper, document and form checks, route options; tested with `bun test`), `api.ts` on the typed client. NIK, account numbers and keys only travel in a request body; keys come back as last four characters. The fake is `e2e/fake-piti-api.ts`.
 - `src/lib/orders/`: transactions (CORE-34, `/admin/transaksi` and `/admin/transaksi/[id]`). Filters live in the URL
   (`filterFromUrl`/`filterToUrl`, `replaceState` so the layout load does not run again); pages use
   `api/cursor-list.svelte.ts`. The detail page keeps a marked "Batal & refund" panel for the void/refund actions.
@@ -102,6 +103,7 @@ sign-up. The cashier is NOT here; it is `apps/pos`.
   rules of `apps/api/internal/platform/httpx/cors.go`. Keep its header list in step with that file.
 - A sheet that reads the server's copy on open locks its fields until the read is back, and drops a read
   that arrives after the sheet was reopened: a late read replaces what was typed (#106).
+- Bundle budget (decision 2026-12-11): the old test "all client assets within 0.7 MB" measured the whole build (~3 MB), which grows with every admin route and says nothing about what a person waits for. `e2e/web.spec.ts` "initial load budget" now measures decoded JS+CSS a first visit downloads until the screen is usable, per key route (like apps/pos): `/` 800 KB, `/masuk` 850 KB, `/admin` 1200 KB, `/admin/produk` 1250 KB (measured 661, 711, 1008, 1067 KB; about 15% headroom). Fonts are logged, not budgeted. Raise a limit only with a measured reason; new routes load lazily by route, so they must not move these numbers.
 
 ## Read before touching
 

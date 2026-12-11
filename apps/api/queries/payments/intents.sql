@@ -23,7 +23,7 @@ for update;
 -- name: SetIntentCharge :one
 -- The provider's charge for an intent: its reference and the QR payload. Only the provider the intent
 -- belongs to now may store one: a charge from a provider the intent has moved away from is refused here.
-update payment_intents set provider_ref = @provider_ref, qr_payload = @qr_payload, updated_at = now()
+update payment_intents set provider_ref = @provider_ref, qr_payload = @qr_payload, qr_expires_at = sqlc.narg('qr_expires_at'), updated_at = now()
 where business_id = @business_id and id = @id and provider_ref is null and provider_code = @provider_code
 returning *;
 
@@ -142,3 +142,9 @@ where provider_code = @provider_code and provider_event_id = @provider_event_id;
 update payment_webhook_inbox
 set processed_at = now(), business_id = sqlc.narg('business_id'), intent_id = sqlc.narg('intent_id'), error = sqlc.narg('error')
 where id = @id;
+
+-- name: RenewIntentQR :one
+-- A new QR for the same charge (the provider made one; the payment of an earlier QR is still credited once).
+update payment_intents set qr_payload = @qr_payload, qr_expires_at = sqlc.narg('qr_expires_at'), updated_at = now()
+where business_id = @business_id and id = @id and status = 'pending' and provider_ref is not null
+returning *;

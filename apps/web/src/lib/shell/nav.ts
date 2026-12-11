@@ -38,6 +38,7 @@ export type NavIcon =
   | "storefront"
   | "settings"
   | "payments"
+  | "digitalPayments"
   | "reconcile"
   | "billing"
   | "audit"
@@ -329,6 +330,14 @@ export const NAV: readonly NavGroup[] = [
         icon: "payments",
         href: "/admin/pembayaran",
         anyOf: ["report.view"],
+      },
+      // CORE-38: turn on QRIS through Piti (sub-merchant onboarding), choose the route, own Piti keys (the owner).
+      {
+        id: "digital-payments",
+        label: n.digitalPayments,
+        icon: "digitalPayments",
+        href: "/admin/pembayaran/digital",
+        anyOf: ["settings.manage"],
       },
       // PKG-03: reconciliation with provider settlement, settlement report, import and provider routes.
       {

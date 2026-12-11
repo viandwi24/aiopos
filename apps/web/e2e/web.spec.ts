@@ -67,7 +67,7 @@ test("nothing is requested from outside the app origin", async ({ page, baseURL 
   expect(outside).toEqual([]);
 });
 
-test("build: no external font URLs and client assets stay within 0.7 MB", () => {
+test("build: no external font URLs and fonts are self-hosted", () => {
   const client = join(BUILD, "client");
   // .br and .gz are precompressed copies of the same files; count each file once.
   const files = walk(client).filter((f) => !/\.(br|gz)$/.test(f));
@@ -76,7 +76,47 @@ test("build: no external font URLs and client assets stay within 0.7 MB", () => 
       /fonts\.googleapis|fonts\.gstatic|cdn\.jsdelivr|unpkg\.com/,
     );
   }
-  const total = files.reduce((sum, f) => sum + statSync(f).size, 0);
   expect(files.some((f) => f.endsWith(".woff2"))).toBe(true);
-  expect(total).toBeLessThanOrEqual(0.7 * 1024 * 1024);
+});
+
+// The admin has many routes, so the size of the whole build says nothing about what a person waits for (it grows with
+// every screen). The budget is the decoded JS+CSS a first visit downloads until the screen is usable, per key route
+// (decision 2026-12-11, apps/web/AGENTS.md). Measured 2026-12-11: / 661 KB, /masuk 711 KB, /admin 1008 KB,
+// /admin/produk 1067 KB; each limit has about 15% headroom. Fonts are logged, not budgeted.
+test.describe("initial load budget", () => {
+  const KB = 1024;
+  for (const [name, route, limit, signedIn] of [
+    ["landing (/)", "/", 800 * KB, false],
+    ["sign-in (/masuk)", "/masuk", 850 * KB, false],
+    ["admin home (/admin)", "/admin", 1200 * KB, true],
+    ["admin product list (/admin/produk)", "/admin/produk", 1250 * KB, true],
+  ] as const) {
+    test(`${name} downloads at most ${Math.round(limit / KB)} KB of JS and CSS`, async ({ page }) => {
+      const api = new FakeCatalogApi();
+      api.signedIn = signedIn;
+      await api.install(page);
+      const sizes: Promise<{ kind: "code" | "font"; bytes: number }>[] = [];
+      page.on("response", (res) => {
+        const path = new URL(res.url()).pathname;
+        const kind = /\.(js|css)$/.test(path) ? "code" : /\.woff2?$/.test(path) ? "font" : null;
+        if (kind)
+          sizes.push(
+            res.body().then(
+              (b) => ({ kind, bytes: b.length }),
+              () => ({ kind, bytes: 0 }),
+            ),
+          );
+      });
+      await page.goto(route);
+      await page.waitForLoadState("networkidle");
+      const got = await Promise.all([...sizes]);
+      const sum = (kind: string) => got.filter((g) => g.kind === kind).reduce((a, g) => a + g.bytes, 0);
+      test.info().annotations.push({
+        type: "initial load",
+        description: `${name}: ${sum("code")} bytes JS+CSS decoded (fonts ${sum("font")} bytes, not budgeted)`,
+      });
+      expect(sum("code")).toBeGreaterThan(0);
+      expect(sum("code")).toBeLessThanOrEqual(limit);
+    });
+  }
 });

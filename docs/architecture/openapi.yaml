@@ -2239,6 +2239,27 @@ paths:
               schema: { $ref: "#/components/schemas/PaymentIntent" }
         "404": { $ref: "#/components/responses/Problem" }
 
+  /payment-intents/{intent_id}/renew-qr:
+    post:
+      tags: [payments]
+      summary: Perbarui kode QR tagihan yang belum dibayar (CORE-38)
+      description: |
+        Untuk penyedia yang QR-nya mati lebih cepat dari tagihan (Piti, `POST /v1/payments/{id}/qris`). Tagihan, nominal, dan
+        `expires_at` tetap; yang berganti `qr_payload` dan `qr_expires_at`. Piti mengembalikan QR yang sama bila
+        QR lama masih punya lebih dari 30 detik. Pembayaran lewat QR lama tetap dikreditkan sekali. Kosong tanpa isi permintaan.
+        409 `qr_not_renewable`: tagihan tidak `pending`, belum punya tagihan di penyedia, atau penyedianya tidak punya pembaruan QR.
+      security: [{ device: [] }]
+      parameters:
+        - { name: intent_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Tagihan dengan QR terbaru
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentIntent" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+
   /online/channels:
     get:
       tags: [online-orders]
@@ -2836,7 +2857,9 @@ paths:
         dijawab 200 tanpa efek. Usaha ditentukan dari tagihan yang dirujuk (`provider_ref`), tidak
         pernah dari isi notifikasi. Tanda tangan salah atau kedaluwarsa: 401 dan dicatat dengan
         `signature_valid = false`. Penyedia tak dikenal: 404. Format `mock` ada di
-        `docs/specs/payments.md` (CORE-17, simulator); format penyedia nyata menunggu Q3.
+        `docs/specs/payments.md` (CORE-17, simulator); format Piti (`piti`, alamat bersama platform; header `LayerbeatPay-Signature`) ada di
+        `docs/research/piti-gateway.md` bagian 6; usaha dicari dari tagihan yang dirujuk lalu dicocokkan dengan
+        sub-merchant yang disebut notifikasi.
       security: []
       parameters:
         - { name: provider, in: path, required: true, schema: { type: string } }
@@ -2849,6 +2872,32 @@ paths:
         "200": { description: Diterima (termasuk duplikat) }
         "401": { description: Tanda tangan tidak valid }
         "404": { $ref: "#/components/responses/Problem" }
+
+  /webhooks/payments/piti/{account_id}:
+    post:
+      tags: [payments]
+      summary: Notifikasi Piti milik sendiri (CORE-38)
+      description: |
+        Alamat webhook akun Piti milik usaha (modul `payments.piti_own`, ADR-0023): pemilik menempelkannya di dasbor
+        Piti. Tanpa sesi: dibuktikan oleh tanda tangan `LayerbeatPay-Signature` (`t=...,v1=...`, HMAC-SHA256 atas
+        `t.isi`, toleransi 5 menit) dengan rahasia webhook akun itu yang tersimpan terenkripsi. Usaha adalah usaha
+        pemilik akun, bukan isi notifikasi; tagihan usaha lain diabaikan dan dicatat di inbox dengan alasannya.
+        Id notifikasi disimpan per akun, jadi akun lain tidak bisa merebut id. Alamat bersama untuk platform tetap
+        `POST /webhooks/payments/piti` (lewat `{provider}`). Akun tak dikenal: 404. Tanda tangan salah, basi, atau
+        kunci sudah dihapus: 401.
+      security: []
+      parameters:
+        - { name: account_id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        "200": { description: Diterima (termasuk duplikat dan jenis notifikasi yang diabaikan) }
+        "401": { description: Tanda tangan tidak valid }
+        "404": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
 
   /payments/intents:
     get:
@@ -3013,6 +3062,58 @@ paths:
               schema: { $ref: "#/components/schemas/PaymentRoutes" }
         "403": { $ref: "#/components/responses/Problem" }
 
+  /payments/provider-refunds:
+    get:
+      tags: [payments]
+      summary: Refund ke penyedia untuk bagian QRIS sebuah refund (CORE-38)
+      description: |
+        Setelah refund kasir tercatat, server meminta penyedia (Piti) mengembalikan uang QRIS-nya. `status`:
+        `queued`, `pending` (Piti memprosesnya, bisa berhari-hari), `succeeded`, `failed`, `needs_attention`
+        (pemilik harus menyelesaikannya langsung dengan penyedia; ada audit `payment.provider_refund_attention`).
+        Refund kasir tidak pernah menunggu atau dibatalkan karena ini. Izin `settings.manage`.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - { name: status, in: query, required: false, schema: { type: string, enum: [queued, pending, succeeded, failed, needs_attention, retried] } }
+      responses:
+        "200":
+          description: Daftar terbaru dulu, paling banyak 200
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, needs_attention]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/ProviderRefund" }
+                  needs_attention:
+                    type: integer
+                    description: Jumlah refund usaha ini yang berstatus `needs_attention` (untuk penanda di admin), tanpa memandang saringan `status`.
+        "403": { $ref: "#/components/responses/Problem" }
+
+  /payments/provider-refunds/{id}/retry:
+    post:
+      tags: [payments]
+      summary: Minta ulang refund ke penyedia yang butuh perhatian (CORE-38)
+      description: |
+        Hanya untuk baris `needs_attention` (409 `provider_refund_not_retryable` untuk lainnya; 404 `provider_refund_not_found`).
+        Bila penyedia pernah memberi jawaban pasti (ditolak atau gagal) baris lama menjadi `retried` dan dibuat baris
+        percobaan baru dengan `Idempotency-Key` baru (`attempt` + 1); bila hasilnya tidak pernah pasti (penyedia tidak terjangkau)
+        baris yang sama diantrekan lagi dengan kunci yang sama, supaya refund yang sebenarnya sudah jalan tidak terbayar dua kali.
+        Audit `payment.provider_refund_retry`. Izin `settings.manage`.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Baris yang kini mengantre
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProviderRefund" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+
   /payments/routes/{method_code}:
     put:
       tags: [payments]
@@ -3037,6 +3138,344 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/PaymentRoute" }
         "403": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+
+  /payments/piti/merchant:
+    get:
+      tags: [payments]
+      summary: Status pendaftaran usaha sebagai sub-merchant Piti (CORE-38)
+      description: |
+        Dari data kami, tanpa memanggil Piti (pakai `POST /payments/piti/merchant/refresh` untuk menyegarkan).
+        `configured` salah bila server tidak punya kunci platform Piti (`PITI_API_KEY`). `account_status` `active`
+        berarti QRIS boleh diarahkan ke `piti`. Izin `settings.manage`.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+      responses:
+        "200":
+          description: Status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PitiMerchant" }
+        "403": { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [payments]
+      summary: Daftarkan usaha sebagai sub-merchant Piti (CORE-38)
+      description: |
+        Membuat sub-merchant di bawah akun platform lewat `POST /v1/merchants` Piti. `kind` bawaan dan satu-satunya
+        yang diterima di sini adalah `mandiri` (ADR-0023); `owner_name` dan `owner_email` adalah penanda tangan
+        perjanjian. Aman diulang: usaha yang sudah terdaftar dijawab 200 dengan data yang ada (kunci idempotensi ke
+        Piti tetap per akun). 201 saat baru dibuat. Penolakan Piti: 422 `piti_rejected` dengan teks Piti. Server
+        tanpa kunci platform: 503 `piti_not_available`. Server mencatat log peringatan saat jumlah sub-merchant
+        mencapai 90 dari batas 100. Audit `payment.piti_merchant_created`. Izin `settings.manage`.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PitiMerchantCreate" }
+      responses:
+        "200":
+          description: Sudah terdaftar sebelumnya
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PitiMerchant" }
+        "201":
+          description: Terdaftar
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PitiMerchant" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+
+  /payments/piti/merchant/refresh:
+    post:
+      tags: [payments]
+      summary: Segarkan status sub-merchant dari Piti (CORE-38)
+      description: |
+        Membaca merchant dari Piti (`GET /v1/merchants/{id}`) ke data kami: status, verifikasi, perjanjian, NMID.
+        `account_status` menjadi `active` saat merchant `live`, atau `sandbox` dengan kunci platform mode uji.
+        404 `piti_merchant_not_found` bila belum didaftarkan. Izin `settings.manage`.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+      responses:
+        "200":
+          description: Status terbaru
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PitiMerchant" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+
+  /payments/piti/merchant/verification:
+    get:
+      tags: [payments]
+      summary: Data verifikasi sub-merchant di Piti (CORE-38)
+      description: |
+        Dibaca langsung dari Piti: status, `missing` (yang masih kurang sebelum kirim), langkah, berkas yang sudah
+        diunggah (tanpa isinya), rekening pencairan (nomor disamarkan Piti), catatan peninjauan. Izin `settings.manage`.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+      responses:
+        "200":
+          description: Verifikasi
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PitiVerification" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+    patch:
+      tags: [payments]
+      summary: Isi data verifikasi sub-merchant (CORE-38)
+      description: |
+        Hanya kolom yang dikirim yang diubah (`PATCH /v1/merchants/{id}/verification` Piti). Server memeriksa bentuk
+        (NIK 16 angka, tanggal `YYYY-MM-DD`, pilihan), bukan isinya: tim Piti yang menilai. Nilai tidak dicatat di log
+        maupun audit (hanya nama kolom). Audit `payment.piti_merchant_updated`. Izin `settings.manage`.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PitiVerificationInput" }
+      responses:
+        "200":
+          description: Verifikasi setelah diubah
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PitiVerification" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+
+  /payments/piti/merchant/documents:
+    post:
+      tags: [payments]
+      summary: Unggah berkas verifikasi ke Piti (CORE-38)
+      description: |
+        Diteruskan ke Piti apa adanya (`POST /v1/merchants/{id}/verification/documents?kind=`). PDF, JPEG, atau PNG
+        (jenis dibaca dari isi berkas), paling besar 5 MB, `akta` 15 MB. Server tidak menyimpan berkas. Jenis yang
+        disebut docs Piti: `ktp`, `npwp`, `nib`, `akta`, `sk_kemenkumham`, `bank_book`; daftar Piti tidak lengkap,
+        `missing` di verifikasi menyebut yang dibutuhkan. 413 bila terlalu besar. Izin `settings.manage`.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [kind, file]
+              properties:
+                kind: { type: string, example: ktp }
+                file: { type: string, format: binary }
+      responses:
+        "200":
+          description: Verifikasi setelah berkas diterima
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PitiVerification" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "413": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+
+  /payments/piti/merchant/payout-account:
+    put:
+      tags: [payments]
+      summary: Setel rekening pencairan sub-merchant (CORE-38)
+      description: |
+        `PUT /v1/merchants/{id}/payout-account` Piti. Nama pemilik harus sama dengan nama di KTP (perorangan) atau
+        nama badan (PT/CV). Nomor rekening hanya diteruskan ke Piti, tidak disimpan; audit memuat bank dan 4 digit terakhir.
+        Izin `settings.manage` dan kata sandi yang baru dimasukkan (403 `reauth_required` bila lebih dari 15 menit).
+        Rekening yang sudah terverifikasi hanya bisa diubah di dashboard Piti (422 `piti_rejected` dengan penjelasan).
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bank, account_number, holder_name]
+              properties:
+                bank: { type: string, example: bca, description: "Kode bank Piti (bca, bni, bri, mandiri, ...)" }
+                account_number: { type: string }
+                holder_name: { type: string }
+      responses:
+        "200":
+          description: Verifikasi setelah rekening diset
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PitiVerification" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+
+  /payments/piti/merchant/submit:
+    post:
+      tags: [payments]
+      summary: Kirim verifikasi ke tim Piti (CORE-38)
+      description: |
+        `POST /v1/merchants/{id}/verification/submit`. Tim Piti memeriksanya secara manual; lama peninjauan tidak
+        disebut docs Piti. Setelahnya data merchant disegarkan. Piti menolak (422 `piti_rejected`) bila data belum
+        lengkap. Audit `payment.piti_merchant_submitted`. Izin `settings.manage`.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+      responses:
+        "200":
+          description: Verifikasi setelah dikirim
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PitiVerification" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+
+  /payments/piti/merchant/agreement-link:
+    post:
+      tags: [payments]
+      summary: Minta tautan tanda tangan perjanjian (PKS) Piti (CORE-38)
+      description: |
+        `POST /v1/merchants/{id}/agreement/sign-link`: Piti mengirim tautan sekali pakai (berlaku 30 hari, tanpa akun)
+        lewat email ke penanda tangan. `name` dan `email` boleh kosong (dipakai pemilik yang terdaftar). Server tidak
+        pernah melihat tautannya. Audit `payment.piti_agreement_requested`. Izin `settings.manage`.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+      responses:
+        "200":
+          description: Status perjanjian
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PitiAgreement" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+
+  /payments/piti/own:
+    get:
+      tags: [payments]
+      summary: Akun Piti milik sendiri (modul payments.piti_own, CORE-38)
+      description: |
+        Status kunci milik usaha: hanya 4 karakter terakhir kunci API yang pernah keluar dari server, mode (`test` atau
+        `live`, dari awalan kunci), dan `webhook_url` untuk ditempel di dasbor Piti (ada setelah `POST` di bawah).
+        Modul mati: 409 `module_not_active`. Izin `settings.manage`.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+      responses:
+        "200":
+          description: Status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PitiOwnAccount" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [payments]
+      summary: Siapkan akun Piti milik sendiri dan alamat webhooknya (CORE-38)
+      description: |
+        Membuat baris akun bila belum ada supaya `webhook_url` sudah ada sebelum kunci diisi (Piti menampilkan rahasia
+        webhook saat alamat disimpan di dasbor). Aman diulang. 503 `piti_not_available` bila server belum punya kunci
+        induk (`PAYMENT_CREDENTIALS_KEY`). Izin `settings.manage`.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+      responses:
+        "200":
+          description: Akun
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PitiOwnAccount" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+    delete:
+      tags: [payments]
+      summary: Hapus kunci Piti milik sendiri (CORE-38)
+      description: |
+        Menghapus kunci dan rahasia tersimpan dan menonaktifkan akun (`status` `suspended`); rute ke `piti_own` tidak
+        dipakai lagi (tagihan baru gagal dengan pesan jelas). Barisnya tetap, jadi alamat webhook lama tetap dikenal
+        dan menjawab 401. Meminta kata sandi yang baru dimasukkan. Audit `payment.piti_keys_removed`. Izin `settings.manage`.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+      responses:
+        "200":
+          description: Akun setelah dihapus kuncinya
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PitiOwnAccount" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+
+  /payments/piti/own/keys:
+    put:
+      tags: [payments]
+      summary: Simpan kunci Piti milik sendiri (CORE-38)
+      description: |
+        Kunci disegel AES-256-GCM sebelum masuk database dan tidak pernah dikembalikan atau dicatat. `api_key`
+        diawali `lbp_test_` atau `lbp_live_`; `webhook_secret` diawali `whsec_` (kosong: rahasia lama dipertahankan).
+        Sesudah disimpan server menguji kunci ke Piti (`GET /v1/webhooks`); akun `active` hanya bila uji lolos dan
+        rahasia webhook ada, selain itu `pending`. Hasil uji ada di `connection`. 422 `piti_keys_invalid` untuk bentuk
+        kunci yang salah. Meminta kata sandi yang baru dimasukkan. Audit `payment.piti_keys_saved` (4 karakter terakhir
+        saja). Izin `settings.manage`.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [api_key]
+              properties:
+                api_key: { type: string, writeOnly: true }
+                webhook_secret: { type: string, writeOnly: true }
+      responses:
+        "200":
+          description: Akun dan hasil uji
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PitiOwnAccount" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+
+  /payments/piti/own/test:
+    post:
+      tags: [payments]
+      summary: Uji koneksi kunci Piti milik sendiri (CORE-38)
+      description: |
+        Memanggil Piti dengan kunci tersimpan. Kunci ditolak: `connection.ok` salah dan akun `pending`. Piti tidak
+        terjangkau: akun dibiarkan seperti semula. Izin `settings.manage`.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+      responses:
+        "200":
+          description: Akun dan hasil uji
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PitiOwnAccount" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
         "422": { $ref: "#/components/responses/Problem" }
 
   /payments/intents/{intent_id}/attempts:
@@ -14359,7 +14798,14 @@ components:
         amount: { $ref: "#/components/schemas/Money" }
         status: { type: string, enum: [pending, captured, expired, cancelled, failed] }
         qr_payload: { type: string, description: Isi QRIS yang dirender perangkat menjadi kode QR }
-        expires_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time, description: Batas tagihan (jendela penjualan, 15 menit) }
+        qr_expires_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: |
+            Kapan kode QR itu sendiri mati, bila penyedia menyebutkannya (Piti: beberapa menit, jauh lebih singkat dari
+            `expires_at`). Tampilkan hitung mundur dari sini; menjelang habis panggil `renew-qr`. Null: QR berlaku selama tagihan.
         captured_at: { type: string, format: date-time, nullable: true }
         captured_amount:
           allOf: [{ $ref: "#/components/schemas/Money" }]
@@ -14406,6 +14852,178 @@ components:
             resolved_by: { type: string, format: uuid, description: Keanggotaan yang menyelesaikan }
             resolved_at: { type: string, format: date-time }
 
+    PitiMerchant:
+      type: object
+      required: [configured, registered, account_status]
+      properties:
+        configured: { type: boolean, description: Server punya kunci platform Piti }
+        registered: { type: boolean, description: Usaha sudah didaftarkan sebagai sub-merchant }
+        account_id: { type: string, format: uuid, nullable: true }
+        account_status: { type: string, enum: [none, pending, active, suspended], description: "`active`: QRIS boleh diarahkan ke piti" }
+        merchant_ref: { type: string, nullable: true, example: mch_abc }
+        kind: { type: string, enum: [cabang, mandiri], nullable: true }
+        merchant_status: { type: string, enum: [sandbox, live, suspended], nullable: true }
+        verification_status: { type: string, enum: [draft, submitted, approved, rejected], nullable: true }
+        agreement_status: { type: string, enum: [parent_to_sign, to_sign, signed], nullable: true }
+        nmid: { type: string, nullable: true }
+        mode: { type: string, enum: [test, live], nullable: true }
+        last_synced_at: { type: string, format: date-time, nullable: true }
+
+    PitiMerchantCreate:
+      type: object
+      required: [name, owner_name, owner_email]
+      properties:
+        kind: { type: string, enum: [mandiri], default: mandiri }
+        name: { type: string, minLength: 2, maxLength: 100, description: Nama badan atau usaha }
+        display_name: { type: string, maxLength: 100 }
+        owner_name: { type: string, minLength: 2, maxLength: 120, description: Penanda tangan perjanjian }
+        owner_email: { type: string, format: email }
+
+    PitiVerification:
+      type: object
+      required: [status, missing, steps, documents, review_items]
+      properties:
+        status: { type: string, enum: [draft, submitted, approved, rejected] }
+        business_type: { type: string, nullable: true }
+        missing: { type: array, items: { type: string }, description: Yang masih kurang sebelum dikirim }
+        steps:
+          type: array
+          items:
+            type: object
+            required: [key, title, complete, missing]
+            properties:
+              key: { type: string }
+              title: { type: string }
+              complete: { type: boolean }
+              missing: { type: array, items: { type: string } }
+              fix_note: { type: string, nullable: true }
+        documents:
+          type: array
+          items:
+            type: object
+            required: [id, kind, filename, content_type, size, created_at]
+            properties:
+              id: { type: string }
+              kind: { type: string }
+              filename: { type: string }
+              content_type: { type: string }
+              size: { type: integer, format: int64 }
+              created_at: { type: string, format: date-time }
+        payout_account:
+          type: object
+          nullable: true
+          properties:
+            bank: { type: string }
+            bank_name: { type: string }
+            account_number: { type: string, description: Disamarkan oleh Piti }
+            holder_name: { type: string }
+            status: { type: string, enum: [pending, verified, rejected] }
+            note: { type: string, nullable: true }
+        submitted_at: { type: string, format: date-time, nullable: true }
+        reviewed_at: { type: string, format: date-time, nullable: true }
+        review_note: { type: string, nullable: true }
+        review_items:
+          type: array
+          items:
+            type: object
+            required: [step, note]
+            properties:
+              step: { type: string }
+              note: { type: string }
+
+    PitiVerificationInput:
+      type: object
+      additionalProperties: false
+      description: Kolom verifikasi Piti (`docs/research/piti-gateway.md` bagian 9); hanya yang dikirim diubah.
+      properties:
+        business_type: { type: string, enum: [individual, company] }
+        legal_form: { type: string, example: pt }
+        legal_name: { type: string }
+        owner_name: { type: string }
+        owner_nik: { type: string, description: 16 angka; disimpan terenkripsi oleh Piti }
+        birth_date: { type: string, format: date }
+        birth_place: { type: string }
+        gender: { type: string, enum: [male, female] }
+        occupation: { type: string }
+        position: { type: string }
+        id_address: { type: string }
+        bo_same: { type: boolean }
+        bo_name: { type: string }
+        bo_nik: { type: string }
+        description: { type: string }
+        website: { type: string }
+        phone: { type: string }
+        address: { type: string }
+        city: { type: string }
+        province: { type: string }
+        postal_code: { type: string }
+        npwp: { type: string }
+        nib: { type: string }
+        mcc: { type: string }
+        monthly_volume: { type: string }
+        annual_revenue: { type: string }
+        qris_name: { type: string }
+        methods: { type: array, items: { type: string, enum: [qris, va, card] } }
+        contact_business_phone: { type: string }
+        contact_business_email: { type: string }
+        contact_it_phone: { type: string }
+        contact_it_email: { type: string }
+        contact_finance_phone: { type: string }
+        contact_finance_email: { type: string }
+
+    PitiAgreement:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [parent_to_sign, to_sign, signed] }
+        number: { type: string, nullable: true }
+        link_sent_at: { type: string, format: date-time, nullable: true }
+        link_expires_at: { type: string, format: date-time, nullable: true }
+
+    ProviderRefund:
+      type: object
+      required: [id, refund_id, order_id, order_number, intent_id, provider_code, amount, status, attempt, attempts, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        refund_id: { type: string, format: uuid }
+        order_id: { type: string, format: uuid, description: Pesanan tempat refund dicatat (untuk tautan ke pesanan) }
+        order_number: { type: string, description: Nomor struk pesanan itu }
+        intent_id: { type: string, format: uuid }
+        provider_code: { type: string }
+        amount: { type: integer, format: int64, description: Rupiah }
+        status: { type: string, enum: [queued, pending, succeeded, failed, needs_attention, retried] }
+        attempt: { type: integer, description: "1, atau lebih setelah jawaban pasti gagal; tiap percobaan punya kunci idempoten sendiri" }
+        provider_refund_ref: { type: string, nullable: true }
+        attempts: { type: integer }
+        last_error: { type: string, nullable: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    PitiOwnAccount:
+      type: object
+      required: [enabled, exists, key_configured, secret_set]
+      properties:
+        enabled: { type: boolean, description: Server punya kunci induk untuk menyimpan kunci milik usaha }
+        exists: { type: boolean }
+        account_id: { type: string, format: uuid, nullable: true }
+        status: { type: string, enum: [pending, active, suspended], nullable: true }
+        key_configured: { type: boolean }
+        api_key_last4: { type: string, nullable: true, description: 4 karakter terakhir kunci API; hanya ini yang keluar dari server }
+        mode: { type: string, enum: [test, live], nullable: true }
+        secret_set: { type: boolean, description: Rahasia webhook tersimpan }
+        webhook_url: { type: string, nullable: true, description: "Alamat untuk ditempel di dasbor Piti: PUBLIC_BASE_URL + /v1/webhooks/payments/piti/{account_id}" }
+        connection:
+          type: object
+          nullable: true
+          description: Ada hanya setelah uji koneksi
+          required: [ok, message, webhook_url_set, webhook_matches, tested_at]
+          properties:
+            ok: { type: boolean }
+            message: { type: string }
+            webhook_url_set: { type: boolean, description: Piti punya alamat webhook untuk kunci ini }
+            webhook_matches: { type: boolean, description: ... dan itu alamat akun ini }
+            secret_verified: { type: boolean, description: "Uji kirim webhook dari Piti ke alamat itu terverifikasi dengan rahasia tersimpan; akun baru `active` bila kunci, alamat, dan rahasia semuanya cocok (`message` memuat alasan Indonesia bila tidak)" }
+            tested_at: { type: string, format: date-time }
+
     PaymentProviderInfo:
       type: object
       required: [code, qris, cancel, settlement, default]
@@ -14415,6 +15033,8 @@ components:
         cancel: { type: boolean }
         settlement: { type: boolean, description: Punya API pencairan (bisa ditarik) }
         default: { type: boolean, description: Penyedia bawaan server (PAYMENT_PROVIDER) }
+        account_bound: { type: boolean, description: "Bekerja lewat akun usaha (piti, piti_own, CORE-38)" }
+        account_ready: { type: boolean, description: "Usaha ini punya akun aktif untuk penyedia itu; rute ke penyedia yang belum siap ditolak (422 `payment_account_not_ready`). Selalu true bila bukan account_bound" }
 
     PaymentRoute:
       type: object

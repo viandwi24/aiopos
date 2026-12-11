@@ -13,10 +13,26 @@ async function ready(page: Page, query = "") {
   await expect(page.getByTestId("receipt-number")).toHaveText(RECEIPT);
 }
 
-/** Type like a barcode scanner: fast keys, then Enter. */
+/**
+ * Type like a barcode scanner. The app tells a scan from a person by speed (every key within 100 ms of the last), and
+ * one CDP round trip per key from `keyboard.type` can pass that under CPU load, so the whole burst is dispatched inside
+ * the page in one task. The text also lands in a focused input, as a real scanner's would.
+ */
 async function scan(page: Page, code: string) {
-  await page.keyboard.type(code, { delay: 0 });
-  await page.keyboard.press("Enter");
+  await page.evaluate(async (text) => {
+    const target = document.activeElement ?? document.body;
+    const send = (key: string) =>
+      target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    for (const ch of text) {
+      send(ch);
+      if (target instanceof HTMLInputElement) {
+        target.value += ch;
+        target.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 0)); // let the page apply the typed text, as between real keys
+    send("Enter");
+  }, code);
 }
 
 test("one tap on a product puts it in the order, a second tap makes it 2", async ({ page }) => {

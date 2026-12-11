@@ -57,7 +57,8 @@ func (a apiWithPaymentReconcile) GetPaymentsRoutes(w http.ResponseWriter, r *htt
 	}
 	out := gen.PaymentRoutes{DefaultProvider: strOrNil(v.DefaultProvider), Providers: []gen.PaymentProviderInfo{}, Routes: []gen.PaymentRoute{}}
 	for _, pi := range v.Providers {
-		out.Providers = append(out.Providers, gen.PaymentProviderInfo{Code: pi.Code, Qris: pi.QRIS, Cancel: pi.Cancel, Settlement: pi.Settlement, Default: pi.Default})
+		out.Providers = append(out.Providers, gen.PaymentProviderInfo{Code: pi.Code, Qris: pi.QRIS, Cancel: pi.Cancel, Settlement: pi.Settlement, Default: pi.Default,
+			AccountBound: &pi.AccountBound, AccountReady: &pi.AccountReady})
 	}
 	for _, rt := range v.Routes {
 		out.Routes = append(out.Routes, toGenRoute(rt))

@@ -60,6 +60,7 @@ import (
 	"pos/api/internal/platform/buildinfo"
 	"pos/api/internal/platform/config"
 	"pos/api/internal/platform/db"
+	"pos/api/internal/platform/jobs"
 	"pos/api/internal/platform/logx"
 	"pos/api/internal/platform/storage"
 	"pos/api/internal/platform/stream"
@@ -157,7 +158,31 @@ func run() error {
 	if err := registerMarketplaceJob(found.Jobs, marketplaceSvc, log); err != nil {
 		return err
 	}
-	paySvc := newPaymentIntents(cfg, pool, log)
+	paySvc := newPaymentIntents(cfg, pool, log, found.Modules)
+	// CORE-38: the QRIS part of a recorded refund is asked of the provider after the fact, never in the cashier's way.
+	if err := found.Bus.Subscribe(paySvc.RefundSubscription()); err != nil {
+		return err
+	}
+	// CORE-38: a lost webhook must not strand a sale (pending charges are asked about), and a sub-merchant's approval
+	// reaches us even when the notification does not.
+	if err := found.Jobs.Add(jobs.Job{Name: payments.PollJob, Every: payments.PollEvery, Timeout: payments.PollTimeout,
+		Run: func(ctx context.Context) error { _, err := paySvc.PollPending(ctx); return err }}); err != nil {
+		return fmt.Errorf("jobs: %w", err)
+	}
+	if err := found.Jobs.Add(jobs.Job{Name: payments.MerchantRefreshJob, Every: payments.MerchantRefreshEvery, Timeout: payments.MerchantRefreshTimeout,
+		Run: func(ctx context.Context) error { _, err := paySvc.RefreshStaleMerchants(ctx); return err }}); err != nil {
+		return fmt.Errorf("jobs: %w", err)
+	}
+	if err := found.Jobs.Add(jobs.Job{Name: payments.RefundWorkerJob, Every: payments.RefundWorkerEvery, Timeout: payments.RefundWorkerTimeout,
+		Run: func(ctx context.Context) error {
+			n, err := paySvc.RunRefundWorker(ctx)
+			if n > 0 {
+				log.Info("provider refunds worked", "rows", n)
+			}
+			return err
+		}}); err != nil {
+		return fmt.Errorf("jobs: %w", err)
+	}
 	qrOrders := fnbqrorder.NewService(tenant.New(pool), found.Modules, time.Now, fnbqrorder.WithPayments(paySvc, paySvc, platform.NewSettings(tenant.New(pool))))
 	storefrontSvc := newStorefrontService(tenant.New(pool), found.Modules, cfg, paySvc, paySvc)
 	if err := registerStorefrontJob(found.Jobs, storefrontSvc, log); err != nil {
@@ -221,6 +246,8 @@ func run() error {
 		PaymentIntents:     paySvc,
 		PaymentRouting:     paySvc,
 		PaymentReconcile:   paySvc,
+		PitiAccounts:       paySvc,
+		PublicBaseURL:      cfg.PublicBaseURL,
 		Customers:          customers.New(tenant.New(pool)),
 		Modules:            found.Modules,
 		Tally:              tallySvc,
@@ -306,9 +333,10 @@ func run() error {
 
 // newPaymentIntents builds the QRIS flow with the configured provider adapter. Only the mock exists
 // (PAYMENT_PROVIDER=mock, refused in production by config.Load); "none" leaves QRIS off.
-func newPaymentIntents(cfg config.Config, pool tenant.Starter, log *slog.Logger) *payments.IntentService {
+func newPaymentIntents(cfg config.Config, pool tenant.Starter, log *slog.Logger, modules platformapi.Modules) *payments.IntentService {
 	run := tenant.New(pool)
-	opt := payments.IntentOptions{TTL: cfg.PaymentIntentTTL, OrphanAfter: cfg.PaymentOrphanAfter, Log: log}
+	opt := payments.IntentOptions{TTL: cfg.PaymentIntentTTL, OrphanAfter: cfg.PaymentOrphanAfter, Log: log,
+		Secrets: cfg.Payments.CredentialsKeys, Modules: modules, PublicBaseURL: cfg.PublicBaseURL}
 	if cfg.PaymentProvider == config.PaymentProviderMock {
 		opt.Provider = provider.Mock{Secret: []byte(cfg.PaymentMockWebhookSecret), Ledger: payments.InboxLedger(run, provider.MockCode), Tombs: &provider.Tombstones{}}
 		opt.Simulator = true
@@ -318,6 +346,7 @@ func newPaymentIntents(cfg config.Config, pool tenant.Starter, log *slog.Logger)
 		opt.Providers = append(opt.Providers, provider.Mock2{Secret: []byte(cfg.PaymentMock2WebhookSecret), Ledger: payments.InboxLedger(run, provider.Mock2Code), Tombs: &provider.Tombstones{}})
 		opt.Simulator = true
 	}
+	registerPiti(cfg, &opt, log)
 	return payments.NewIntents(run, opt)
 }
 

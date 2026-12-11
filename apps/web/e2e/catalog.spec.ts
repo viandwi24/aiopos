@@ -7,13 +7,13 @@ async function open(page: import("@playwright/test").Page, api: FakeCatalogApi) 
   await page.goto("/admin/produk");
 }
 
-test("without an active business the screen says so and offers nothing to change", async ({ page }) => {
+test("without a business the admin sends the person to create one (onboarding)", async ({ page }) => {
   const api = new FakeCatalogApi();
   api.businesses = [];
   await api.install(page);
   await page.goto("/admin/produk");
-  await expect(page.getByText("Belum ada usaha aktif")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Produk baru" })).toBeDisabled();
+  await expect(page).toHaveURL(/\/mulai/);
+  await expect(page.getByRole("heading", { level: 1, name: "Buat usaha" })).toBeVisible();
 });
 
 test("a product with only a name and a price is saved and shows in the list", async ({ page }) => {
@@ -21,7 +21,7 @@ test("a product with only a name and a price is saved and shows in the list", as
   await open(page, api);
   await expect(page.getByText("Belum ada produk")).toBeVisible();
 
-  await page.getByRole("button", { name: "Produk baru" }).click();
+  await page.getByRole("button", { name: "Produk baru" }).first().click();
   await page.getByLabel("Nama produk").fill("Kopi susu");
   await page.getByLabel("Harga jual").fill("18.000");
   await page.getByRole("button", { name: "Simpan" }).click();

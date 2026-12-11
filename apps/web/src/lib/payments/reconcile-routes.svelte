@@ -7,8 +7,9 @@ import { Skeleton } from "@pos/ui/ui/skeleton";
 import { onMount } from "svelte";
 import { messages } from "#lib";
 import { fill } from "../catalog/text.js";
+import { qrisOptions } from "../piti/rules.js";
 import type { FallbackOn, PaymentRoute, ReconcileApi, RoutesView } from "./reconcile-api.js";
-import { problemTextOf, qrisProviders, routeError } from "./reconcile-rules.js";
+import { problemTextOf, routeError } from "./reconcile-rules.js";
 
 let { api }: { api: ReconcileApi } = $props();
 
@@ -76,7 +77,6 @@ const selectClass =
   {:else if !view}
     <div class="grid gap-2" role="status" aria-label={messages.reconcile.loading}><Skeleton class="h-28 w-full" /></div>
   {:else}
-    {@const providers = qrisProviders(view.providers)}
     {#if view.routes.length === 0}
       <p class="text-[13px] text-muted-foreground">{m.noMethods}</p>
     {/if}
@@ -94,17 +94,20 @@ const selectClass =
               {m.primary}
               <select class={selectClass} bind:value={d.primary} data-testid="route-primary">
                 <option value="">{view.default_provider ? fill(m.default, { code: view.default_provider }) : m.none}</option>
-                {#each providers as p (p.code)}<option value={p.code}>{p.code}</option>{/each}
+                {#each qrisOptions(view.providers, route.primary ?? null) as p (p.code)}<option value={p.code} disabled={p.disabled}>{p.label}</option>{/each}
               </select>
             </label>
             <label class="grid gap-1 text-[13px] font-medium">
               {m.fallback}
               <select class={selectClass} bind:value={d.fallback} disabled={d.primary === ""} data-testid="route-fallback">
                 <option value="">{m.none}</option>
-                {#each providers.filter((p) => p.code !== d.primary) as p (p.code)}<option value={p.code}>{p.code}</option>{/each}
+                {#each qrisOptions(view.providers, route.fallback ?? null).filter((p) => p.code !== d.primary) as p (p.code)}<option value={p.code} disabled={p.disabled}>{p.label}</option>{/each}
               </select>
             </label>
           </div>
+          {#each qrisOptions(view.providers, null).filter((p) => p.reason) as p (p.code)}
+            <p class="text-xs text-muted-foreground" data-testid="route-reason">{p.label}: {p.reason}</p>
+          {/each}
           {#if d.fallback !== ""}
             <label class="grid gap-1 text-[13px] font-medium">
               {m.fallbackOn}

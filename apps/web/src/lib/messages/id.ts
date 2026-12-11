@@ -30,6 +30,7 @@ import { orders } from "./orders.js";
 import { owner } from "./owner.js";
 import { paymentMethods } from "./payment-methods.js";
 import { payments } from "./payments.js";
+import { piti } from "./piti.js";
 import { platform } from "./platform.js";
 import { pricetypes } from "./pricetypes.js";
 import { purchasing } from "./purchasing.js";
@@ -89,6 +90,7 @@ export const id = {
   files,
   paymentMethods,
   payments,
+  piti,
   reconcile,
   platform,
   reauth,

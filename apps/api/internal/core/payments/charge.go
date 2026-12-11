@@ -48,6 +48,7 @@ func (s *IntentService) runCharge(ctx context.Context, row store.PaymentIntent, 
 			return s.storeCharge(ctx, row, c, ch)
 		}
 		s.opt.Log.Warn("payment provider charge failed", "provider", c.code, "intent_id", row.ID, "err", cerr)
+		s.suspendOnRefusal(ctx, biz, c.code, cerr)
 
 		outcome, detail, canFall := api.AttemptFailed, "ditolak atau tidak terjangkau", provider.Classify(cerr) == provider.OutcomeFailed
 		if !canFall {
@@ -143,7 +144,7 @@ func (s *IntentService) storeCharge(ctx context.Context, row store.PaymentIntent
 		q := store.New(tx)
 		r, err := q.SetIntentCharge(ctx, store.SetIntentChargeParams{
 			ProviderRef: pgtype.Text{String: ch.ProviderRef, Valid: true}, QrPayload: pgtype.Text{String: ch.QRPayload, Valid: true},
-			BusinessID: row.BusinessID, ID: row.ID, ProviderCode: c.code,
+			QrExpiresAt: ch.QRExpiresAt, BusinessID: row.BusinessID, ID: row.ID, ProviderCode: c.code,
 		})
 		if errors.Is(err, pgx.ErrNoRows) {
 			r, err = q.GetIntent(ctx, store.GetIntentParams{BusinessID: row.BusinessID, ID: row.ID})
@@ -199,4 +200,32 @@ func (s *IntentService) failIntent(ctx context.Context, row store.PaymentIntent,
 		return out, err
 	}
 	return out, api.ErrProviderUnavailable.WithDetail("Penyedia QRIS tidak menjawab. Coba lagi atau pakai metode lain.")
+}
+
+// suspendOnRefusal marks the account suspended at once when Piti says it is: 403 account_suspended (docs error
+// table, https://pay.piti.id/openapi.yaml). Idempotent: an account already suspended is left alone and not audited
+// again, so a burst of failing sales writes one row. Best effort: a failure here never changes the charge outcome.
+func (s *IntentService) suspendOnRefusal(ctx context.Context, biz uuid.UUID, code string, cerr error) {
+	var pe *provider.PitiError
+	if code != provider.PitiCode && code != provider.PitiOwnCode || !errors.As(cerr, &pe) || pe.Status != 403 || pe.Code != "account_suspended" {
+		return
+	}
+	err := s.run.Tx(context.WithoutCancel(ctx), biz, func(ctx context.Context, tx pgx.Tx) error {
+		q := store.New(tx)
+		a, err := q.GetAccountForUpdate(ctx, store.GetAccountForUpdateParams{BusinessID: biz, ProviderCode: code})
+		if errors.Is(err, pgx.ErrNoRows) || err == nil && a.Status == api.AccountSuspended {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if err := q.SetAccountStatus(ctx, store.SetAccountStatusParams{Status: api.AccountSuspended, BusinessID: biz, ProviderCode: code}); err != nil {
+			return err
+		}
+		return s.auditAccount(ctx, q, biz, api.Actor{}, api.AuditPitiMerchantStatus, a.ID, map[string]any{
+			"reason": "charge_refused_account_suspended", "provider": code, "was_account_status": a.Status, "account_status": api.AccountSuspended})
+	})
+	if err != nil {
+		s.opt.Log.Warn("could not mark the account suspended", "provider", code, "err", err)
+	}
 }

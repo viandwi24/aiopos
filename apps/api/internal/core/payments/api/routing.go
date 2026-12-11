@@ -32,6 +32,10 @@ type ProviderInfo struct {
 	Cancel     bool
 	Settlement bool // can list its settlement through an API (pull)
 	Default    bool // the server default (PAYMENT_PROVIDER), used when a method has no route
+	// AccountBound: the provider works through the business's own account (Piti); AccountReady says whether
+	// this business has an active one. A route to a provider that is not ready is refused.
+	AccountBound bool
+	AccountReady bool
 }
 
 // Route is the routing of one QRIS method of a business.

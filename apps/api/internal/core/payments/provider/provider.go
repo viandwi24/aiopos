@@ -43,6 +43,15 @@ type ChargeRequest struct {
 type Charge struct {
 	ProviderRef string
 	QRPayload   string
+	// QRExpiresAt is when the QR itself stops working, when the provider says (Piti: qris.expires_at, minutes);
+	// nil when it lives as long as the charge.
+	QRExpiresAt *time.Time
+}
+
+// QRRenewer is implemented by adapters whose QR expires before the charge: it returns a new QR for the same charge
+// (Piti: POST /v1/payments/{id}/qris returns the payment unchanged while the QR has more than 30 seconds left).
+type QRRenewer interface {
+	RenewQR(ctx context.Context, providerRef string) (Charge, error)
 }
 
 // Status of a charge, as an adapter reports it.
@@ -62,6 +71,20 @@ type WebhookEvent struct {
 	Status      Status
 	Amount      int64 // what the provider took; 0 when the status carries no money
 	OccurredAt  time.Time
+	// Ignored marks a verified notification that is not about a QRIS charge (a refund result, a merchant
+	// verification, a test event, a type this server does not know). It is acknowledged and stored in the
+	// inbox, nothing else happens. Status and ProviderRef are empty then.
+	Ignored bool
+	// MerchantID is the sub-merchant the provider says the charge belongs to (Piti: data.business_id). The
+	// service compares it with the merchant of the business it found by the charge reference; empty when
+	// the provider has no such notion.
+	MerchantID string
+	// Reference is the order reference the charge was made with (Piti: data.reference, our intent id). It lets the
+	// service find an intent whose provider_ref was never stored (the answer to our create was lost).
+	Reference string
+	// MerchantEvent is the sub-merchant a merchant.* notification is about; Ignored is also set. The service
+	// refreshes that merchant from the provider.
+	MerchantEvent string
 }
 
 // Provider is one payment provider adapter.
@@ -193,4 +216,62 @@ func (t *Tombstones) Has(ref string) bool {
 	defer t.mu.Unlock()
 	_, ok := t.refs[ref]
 	return ok
+}
+
+// Account is what an account-bound adapter needs to know about one business's account at the provider
+// (CORE-38, ADR-0023). The service builds it from payment_provider_accounts; the secrets are decrypted just
+// for the call and never logged.
+type Account struct {
+	BusinessID  uuid.UUID
+	ID          uuid.UUID
+	MerchantRef string // the provider's id of the sub-merchant (platform account)
+	// APIKey and WebhookSecret are the business's own keys (own-keys account); empty for a platform account.
+	APIKey, WebhookSecret string
+}
+
+// AccountBound is implemented by adapters whose behaviour depends on the business's account: a platform
+// gateway acting for a sub-merchant, or a gateway used with the business's own keys. The registry keeps one
+// base instance per code; ForAccount returns the instance bound to one business, which the charge flow calls.
+// The base instance alone must refuse to charge (ErrNotConfigured), so a charge can never run unbound.
+type AccountBound interface {
+	Provider
+	ForAccount(acct Account) (Provider, error)
+}
+
+// RefundStatus of a refund at the provider.
+type RefundStatus string
+
+const (
+	RefundPending   RefundStatus = "pending"
+	RefundSucceeded RefundStatus = "succeeded"
+	RefundFailed    RefundStatus = "failed"
+)
+
+// RefundRequest asks the provider to return money of one paid charge. RefundID is our id of the refund and
+// doubles as the idempotency key, so a retry never refunds twice. Amount 0 means everything that is left.
+type RefundRequest struct {
+	ProviderRef string
+	RefundID    uuid.UUID
+	Amount      int64 // rupiah
+	Reason      string
+}
+
+// RefundResult is the provider's answer. A live refund may stay pending until the provider has sent the money.
+type RefundResult struct {
+	ProviderRefundID string
+	Status           RefundStatus
+	Amount           int64
+}
+
+// Refunder is implemented by adapters that can refund through an API (Capabilities.Refund). It is optional so
+// the mock adapters stay as they are; a caller type-asserts it (payments.md section 5).
+type Refunder interface {
+	Refund(ctx context.Context, req RefundRequest) (RefundResult, error)
+}
+
+// RefundQuerier is implemented by adapters whose refunds can stay pending: it asks the provider how one refund
+// stands now (the provider refund id comes from RefundResult.ProviderRefundID). Piti live refunds are processed by
+// Piti by hand and drawn from the unsettled balance, so the server polls instead of assuming (payments.md section 5).
+type RefundQuerier interface {
+	QueryRefund(ctx context.Context, providerRef, providerRefundID string) (RefundResult, error)
 }

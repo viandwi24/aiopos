@@ -9,7 +9,7 @@ async function open(page: import("@playwright/test").Page, api: FakeCatalogApi) 
 test("with no tablet yet the screen says how to start", async ({ page }) => {
   await open(page, new FakeCatalogApi());
   await expect(page.getByText("Belum ada tablet terpasang")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Buat kode pasang" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Buat kode pasang" }).first()).toBeEnabled();
 });
 
 test("the list shows code, outlet, last seen and unsynced data of each tablet", async ({ page }) => {
@@ -37,7 +37,7 @@ test("a pairing code is made for the outlet, shown in two groups with a countdow
 }) => {
   const api = new FakeCatalogApi();
   await open(page, api);
-  await page.getByRole("button", { name: "Buat kode pasang" }).click();
+  await page.getByRole("button", { name: "Buat kode pasang" }).first().click();
   await page.getByRole("button", { name: "Buat kode", exact: true }).click();
 
   await expect(page.getByTestId("pairing-code")).toHaveText("482 913");
@@ -48,15 +48,15 @@ test("a pairing code is made for the outlet, shown in two groups with a countdow
   expect(post?.headers["x-business-id"]).toBeTruthy();
 
   await page.getByRole("button", { name: "Selesai" }).click();
-  await page.getByRole("button", { name: "Buat kode pasang" }).click();
+  await page.getByRole("button", { name: "Buat kode pasang" }).first().click();
   await expect(page.getByTestId("pairing-code")).toHaveCount(0);
 });
 
 test("a code that has run out says so and offers a new one", async ({ page }) => {
   const api = new FakeCatalogApi();
-  await page.clock.install({ time: new Date("2026-12-09T10:00:00Z") });
+  await page.clock.install({ time: new Date() });
   await open(page, api);
-  await page.getByRole("button", { name: "Buat kode pasang" }).click();
+  await page.getByRole("button", { name: "Buat kode pasang" }).first().click();
   await page.getByRole("button", { name: "Buat kode", exact: true }).click();
   await expect(page.getByTestId("pairing-code")).toHaveText("482 913");
 
@@ -71,7 +71,7 @@ test("a code that has run out says so and offers a new one", async ({ page }) =>
 test("a tablet that pairs while the code is on screen shows up in the list", async ({ page }) => {
   const api = new FakeCatalogApi();
   await open(page, api);
-  await page.getByRole("button", { name: "Buat kode pasang" }).click();
+  await page.getByRole("button", { name: "Buat kode pasang" }).first().click();
   await page.getByRole("button", { name: "Buat kode", exact: true }).click();
   await expect(page.getByTestId("pairing-code")).toBeVisible();
 
@@ -123,7 +123,7 @@ test("with two outlets the list can be filtered and the code asks which outlet",
   await expect(page.getByTestId("device-row")).toHaveCount(1);
   await expect(page.getByTestId("device-row")).toContainText("Di Senopati");
 
-  await page.getByRole("button", { name: "Buat kode pasang" }).click();
+  await page.getByRole("button", { name: "Buat kode pasang" }).first().click();
   await expect(page.getByRole("dialog").getByLabel("Outlet")).toHaveValue(OUTLET_2);
   await page.getByRole("button", { name: "Buat kode", exact: true }).click();
   await expect(page.getByTestId("pairing-code")).toBeVisible();

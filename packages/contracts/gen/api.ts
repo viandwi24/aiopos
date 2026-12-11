@@ -4205,6 +4205,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/payment-intents/{intent_id}/renew-qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Perbarui kode QR tagihan yang belum dibayar (CORE-38)
+         * @description Untuk penyedia yang QR-nya mati lebih cepat dari tagihan (Piti, `POST /v1/payments/{id}/qris`). Tagihan, nominal, dan
+         *     `expires_at` tetap; yang berganti `qr_payload` dan `qr_expires_at`. Piti mengembalikan QR yang sama bila
+         *     QR lama masih punya lebih dari 30 detik. Pembayaran lewat QR lama tetap dikreditkan sekali. Kosong tanpa isi permintaan.
+         *     409 `qr_not_renewable`: tagihan tidak `pending`, belum punya tagihan di penyedia, atau penyedianya tidak punya pembaruan QR.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    intent_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Tagihan dengan QR terbaru */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentIntent"];
+                    };
+                };
+                404: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/online/channels": {
         parameters: {
             query?: never;
@@ -5442,7 +5488,9 @@ export interface paths {
          *     dijawab 200 tanpa efek. Usaha ditentukan dari tagihan yang dirujuk (`provider_ref`), tidak
          *     pernah dari isi notifikasi. Tanda tangan salah atau kedaluwarsa: 401 dan dicatat dengan
          *     `signature_valid = false`. Penyedia tak dikenal: 404. Format `mock` ada di
-         *     `docs/specs/payments.md` (CORE-17, simulator); format penyedia nyata menunggu Q3.
+         *     `docs/specs/payments.md` (CORE-17, simulator); format Piti (`piti`, alamat bersama platform; header `LayerbeatPay-Signature`) ada di
+         *     `docs/research/piti-gateway.md` bagian 6; usaha dicari dari tagihan yang dirujuk lalu dicocokkan dengan
+         *     sub-merchant yang disebut notifikasi.
          */
         post: {
             parameters: {
@@ -5476,6 +5524,66 @@ export interface paths {
                     content?: never;
                 };
                 404: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/webhooks/payments/piti/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Notifikasi Piti milik sendiri (CORE-38)
+         * @description Alamat webhook akun Piti milik usaha (modul `payments.piti_own`, ADR-0023): pemilik menempelkannya di dasbor
+         *     Piti. Tanpa sesi: dibuktikan oleh tanda tangan `LayerbeatPay-Signature` (`t=...,v1=...`, HMAC-SHA256 atas
+         *     `t.isi`, toleransi 5 menit) dengan rahasia webhook akun itu yang tersimpan terenkripsi. Usaha adalah usaha
+         *     pemilik akun, bukan isi notifikasi; tagihan usaha lain diabaikan dan dicatat di inbox dengan alasannya.
+         *     Id notifikasi disimpan per akun, jadi akun lain tidak bisa merebut id. Alamat bersama untuk platform tetap
+         *     `POST /webhooks/payments/piti` (lewat `{provider}`). Akun tak dikenal: 404. Tanda tangan salah, basi, atau
+         *     kunci sudah dihapus: 401.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    account_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Diterima (termasuk duplikat dan jenis notifikasi yang diabaikan) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Tanda tangan tidak valid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["Problem"];
+                503: components["responses"]["Problem"];
             };
         };
         delete?: never;
@@ -5803,6 +5911,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/payments/provider-refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Refund ke penyedia untuk bagian QRIS sebuah refund (CORE-38)
+         * @description Setelah refund kasir tercatat, server meminta penyedia (Piti) mengembalikan uang QRIS-nya. `status`:
+         *     `queued`, `pending` (Piti memprosesnya, bisa berhari-hari), `succeeded`, `failed`, `needs_attention`
+         *     (pemilik harus menyelesaikannya langsung dengan penyedia; ada audit `payment.provider_refund_attention`).
+         *     Refund kasir tidak pernah menunggu atau dibatalkan karena ini. Izin `settings.manage`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "queued" | "pending" | "succeeded" | "failed" | "needs_attention" | "retried";
+                };
+                header: {
+                    /** @description Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat. */
+                    "X-Business-Id": components["parameters"]["BusinessId"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Daftar terbaru dulu, paling banyak 200 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ProviderRefund"][];
+                            /** @description Jumlah refund usaha ini yang berstatus `needs_attention` (untuk penanda di admin), tanpa memandang saringan `status`. */
+                            needs_attention: number;
+                        };
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/provider-refunds/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Minta ulang refund ke penyedia yang butuh perhatian (CORE-38)
+         * @description Hanya untuk baris `needs_attention` (409 `provider_refund_not_retryable` untuk lainnya; 404 `provider_refund_not_found`).
+         *     Bila penyedia pernah memberi jawaban pasti (ditolak atau gagal) baris lama menjadi `retried` dan dibuat baris
+         *     percobaan baru dengan `Idempotency-Key` baru (`attempt` + 1); bila hasilnya tidak pernah pasti (penyedia tidak terjangkau)
+         *     baris yang sama diantrekan lagi dengan kunci yang sama, supaya refund yang sebenarnya sudah jalan tidak terbayar dua kali.
+         *     Audit `payment.provider_refund_retry`. Izin `settings.manage`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat. */
+                    "X-Business-Id": components["parameters"]["BusinessId"];
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Baris yang kini mengantre */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProviderRefund"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payments/routes/{method_code}": {
         parameters: {
             query?: never;
@@ -5850,6 +6061,664 @@ export interface paths {
             };
         };
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/piti/merchant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Status pendaftaran usaha sebagai sub-merchant Piti (CORE-38)
+         * @description Dari data kami, tanpa memanggil Piti (pakai `POST /payments/piti/merchant/refresh` untuk menyegarkan).
+         *     `configured` salah bila server tidak punya kunci platform Piti (`PITI_API_KEY`). `account_status` `active`
+         *     berarti QRIS boleh diarahkan ke `piti`. Izin `settings.manage`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat. */
+                    "X-Business-Id": components["parameters"]["BusinessId"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Status */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PitiMerchant"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        /**
+         * Daftarkan usaha sebagai sub-merchant Piti (CORE-38)
+         * @description Membuat sub-merchant di bawah akun platform lewat `POST /v1/merchants` Piti. `kind` bawaan dan satu-satunya
+         *     yang diterima di sini adalah `mandiri` (ADR-0023); `owner_name` dan `owner_email` adalah penanda tangan
+         *     perjanjian. Aman diulang: usaha yang sudah terdaftar dijawab 200 dengan data yang ada (kunci idempotensi ke
+         *     Piti tetap per akun). 201 saat baru dibuat. Penolakan Piti: 422 `piti_rejected` dengan teks Piti. Server
+         *     tanpa kunci platform: 503 `piti_not_available`. Server mencatat log peringatan saat jumlah sub-merchant
+         *     mencapai 90 dari batas 100. Audit `payment.piti_merchant_created`. Izin `settings.manage`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat. */
+                    "X-Business-Id": components["parameters"]["BusinessId"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PitiMerchantCreate"];
+                };
+            };
+            responses: {
+                /** @description Sudah terdaftar sebelumnya */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PitiMerchant"];
+                    };
+                };
+                /** @description Terdaftar */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PitiMerchant"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
+                503: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/piti/merchant/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Segarkan status sub-merchant dari Piti (CORE-38)
+         * @description Membaca merchant dari Piti (`GET /v1/merchants/{id}`) ke data kami: status, verifikasi, perjanjian, NMID.
+         *     `account_status` menjadi `active` saat merchant `live`, atau `sandbox` dengan kunci platform mode uji.
+         *     404 `piti_merchant_not_found` bila belum didaftarkan. Izin `settings.manage`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat. */
+                    "X-Business-Id": components["parameters"]["BusinessId"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Status terbaru */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PitiMerchant"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
+                503: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/piti/merchant/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Data verifikasi sub-merchant di Piti (CORE-38)
+         * @description Dibaca langsung dari Piti: status, `missing` (yang masih kurang sebelum kirim), langkah, berkas yang sudah
+         *     diunggah (tanpa isinya), rekening pencairan (nomor disamarkan Piti), catatan peninjauan. Izin `settings.manage`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat. */
+                    "X-Business-Id": components["parameters"]["BusinessId"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Verifikasi */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PitiVerification"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
+                503: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Isi data verifikasi sub-merchant (CORE-38)
+         * @description Hanya kolom yang dikirim yang diubah (`PATCH /v1/merchants/{id}/verification` Piti). Server memeriksa bentuk
+         *     (NIK 16 angka, tanggal `YYYY-MM-DD`, pilihan), bukan isinya: tim Piti yang menilai. Nilai tidak dicatat di log
+         *     maupun audit (hanya nama kolom). Audit `payment.piti_merchant_updated`. Izin `settings.manage`.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat. */
+                    "X-Business-Id": components["parameters"]["BusinessId"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PitiVerificationInput"];
+                };
+            };
+            responses: {
+                /** @description Verifikasi setelah diubah */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PitiVerification"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
+                503: components["responses"]["Problem"];
+            };
+        };
+        trace?: never;
+    };
+    "/payments/piti/merchant/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unggah berkas verifikasi ke Piti (CORE-38)
+         * @description Diteruskan ke Piti apa adanya (`POST /v1/merchants/{id}/verification/documents?kind=`). PDF, JPEG, atau PNG
+         *     (jenis dibaca dari isi berkas), paling besar 5 MB, `akta` 15 MB. Server tidak menyimpan berkas. Jenis yang
+         *     disebut docs Piti: `ktp`, `npwp`, `nib`, `akta`, `sk_kemenkumham`, `bank_book`; daftar Piti tidak lengkap,
+         *     `missing` di verifikasi menyebut yang dibutuhkan. 413 bila terlalu besar. Izin `settings.manage`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat. */
+                    "X-Business-Id": components["parameters"]["BusinessId"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        /** @example ktp */
+                        kind: string;
+                        /** Format: binary */
+                        file: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Verifikasi setelah berkas diterima */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PitiVerification"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                413: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
+                503: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/piti/merchant/payout-account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Setel rekening pencairan sub-merchant (CORE-38)
+         * @description `PUT /v1/merchants/{id}/payout-account` Piti. Nama pemilik harus sama dengan nama di KTP (perorangan) atau
+         *     nama badan (PT/CV). Nomor rekening hanya diteruskan ke Piti, tidak disimpan; audit memuat bank dan 4 digit terakhir.
+         *     Izin `settings.manage` dan kata sandi yang baru dimasukkan (403 `reauth_required` bila lebih dari 15 menit).
+         *     Rekening yang sudah terverifikasi hanya bisa diubah di dashboard Piti (422 `piti_rejected` dengan penjelasan).
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat. */
+                    "X-Business-Id": components["parameters"]["BusinessId"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Kode bank Piti (bca, bni, bri, mandiri, ...)
+                         * @example bca
+                         */
+                        bank: string;
+                        account_number: string;
+                        holder_name: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Verifikasi setelah rekening diset */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PitiVerification"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
+                503: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/piti/merchant/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Kirim verifikasi ke tim Piti (CORE-38)
+         * @description `POST /v1/merchants/{id}/verification/submit`. Tim Piti memeriksanya secara manual; lama peninjauan tidak
+         *     disebut docs Piti. Setelahnya data merchant disegarkan. Piti menolak (422 `piti_rejected`) bila data belum
+         *     lengkap. Audit `payment.piti_merchant_submitted`. Izin `settings.manage`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat. */
+                    "X-Business-Id": components["parameters"]["BusinessId"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Verifikasi setelah dikirim */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PitiVerification"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
+                503: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/piti/merchant/agreement-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Minta tautan tanda tangan perjanjian (PKS) Piti (CORE-38)
+         * @description `POST /v1/merchants/{id}/agreement/sign-link`: Piti mengirim tautan sekali pakai (berlaku 30 hari, tanpa akun)
+         *     lewat email ke penanda tangan. `name` dan `email` boleh kosong (dipakai pemilik yang terdaftar). Server tidak
+         *     pernah melihat tautannya. Audit `payment.piti_agreement_requested`. Izin `settings.manage`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat. */
+                    "X-Business-Id": components["parameters"]["BusinessId"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        /** Format: email */
+                        email?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Status perjanjian */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PitiAgreement"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
+                503: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/piti/own": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Akun Piti milik sendiri (modul payments.piti_own, CORE-38)
+         * @description Status kunci milik usaha: hanya 4 karakter terakhir kunci API yang pernah keluar dari server, mode (`test` atau
+         *     `live`, dari awalan kunci), dan `webhook_url` untuk ditempel di dasbor Piti (ada setelah `POST` di bawah).
+         *     Modul mati: 409 `module_not_active`. Izin `settings.manage`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat. */
+                    "X-Business-Id": components["parameters"]["BusinessId"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Status */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PitiOwnAccount"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        /**
+         * Siapkan akun Piti milik sendiri dan alamat webhooknya (CORE-38)
+         * @description Membuat baris akun bila belum ada supaya `webhook_url` sudah ada sebelum kunci diisi (Piti menampilkan rahasia
+         *     webhook saat alamat disimpan di dasbor). Aman diulang. 503 `piti_not_available` bila server belum punya kunci
+         *     induk (`PAYMENT_CREDENTIALS_KEY`). Izin `settings.manage`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat. */
+                    "X-Business-Id": components["parameters"]["BusinessId"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Akun */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PitiOwnAccount"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+                503: components["responses"]["Problem"];
+            };
+        };
+        /**
+         * Hapus kunci Piti milik sendiri (CORE-38)
+         * @description Menghapus kunci dan rahasia tersimpan dan menonaktifkan akun (`status` `suspended`); rute ke `piti_own` tidak
+         *     dipakai lagi (tagihan baru gagal dengan pesan jelas). Barisnya tetap, jadi alamat webhook lama tetap dikenal
+         *     dan menjawab 401. Meminta kata sandi yang baru dimasukkan. Audit `payment.piti_keys_removed`. Izin `settings.manage`.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat. */
+                    "X-Business-Id": components["parameters"]["BusinessId"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Akun setelah dihapus kuncinya */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PitiOwnAccount"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/piti/own/keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Simpan kunci Piti milik sendiri (CORE-38)
+         * @description Kunci disegel AES-256-GCM sebelum masuk database dan tidak pernah dikembalikan atau dicatat. `api_key`
+         *     diawali `lbp_test_` atau `lbp_live_`; `webhook_secret` diawali `whsec_` (kosong: rahasia lama dipertahankan).
+         *     Sesudah disimpan server menguji kunci ke Piti (`GET /v1/webhooks`); akun `active` hanya bila uji lolos dan
+         *     rahasia webhook ada, selain itu `pending`. Hasil uji ada di `connection`. 422 `piti_keys_invalid` untuk bentuk
+         *     kunci yang salah. Meminta kata sandi yang baru dimasukkan. Audit `payment.piti_keys_saved` (4 karakter terakhir
+         *     saja). Izin `settings.manage`.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat. */
+                    "X-Business-Id": components["parameters"]["BusinessId"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        api_key: string;
+                        webhook_secret?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Akun dan hasil uji */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PitiOwnAccount"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
+                503: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/piti/own/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Uji koneksi kunci Piti milik sendiri (CORE-38)
+         * @description Memanggil Piti dengan kunci tersimpan. Kunci ditolak: `connection.ok` salah dan akun `pending`. Piti tidak
+         *     terjangkau: akun dibiarkan seperti semula. Izin `settings.manage`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat. */
+                    "X-Business-Id": components["parameters"]["BusinessId"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Akun dan hasil uji */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PitiOwnAccount"];
+                    };
+                };
+                403: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+                422: components["responses"]["Problem"];
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -26490,8 +27359,17 @@ export interface components {
             status: "pending" | "captured" | "expired" | "cancelled" | "failed";
             /** @description Isi QRIS yang dirender perangkat menjadi kode QR */
             qr_payload: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Batas tagihan (jendela penjualan
+             */
             expires_at: string;
+            /**
+             * Format: date-time
+             * @description Kapan kode QR itu sendiri mati, bila penyedia menyebutkannya (Piti: beberapa menit, jauh lebih singkat dari
+             *     `expires_at`). Tampilkan hitung mundur dari sini; menjelang habis panggil `renew-qr`. Null: QR berlaku selama tagihan.
+             */
+            qr_expires_at?: string | null;
             /** Format: date-time */
             captured_at?: string | null;
             /** @description Nominal menurut penyedia; pembayaran di order.complete harus sama dengan ini */
@@ -26556,6 +27434,205 @@ export interface components {
                 resolved_at: string;
             } | null;
         };
+        PitiMerchant: {
+            /** @description Server punya kunci platform Piti */
+            configured: boolean;
+            /** @description Usaha sudah didaftarkan sebagai sub-merchant */
+            registered: boolean;
+            /** Format: uuid */
+            account_id?: string | null;
+            /**
+             * @description `active`: QRIS boleh diarahkan ke piti
+             * @enum {string}
+             */
+            account_status: "none" | "pending" | "active" | "suspended";
+            /** @example mch_abc */
+            merchant_ref?: string | null;
+            /** @enum {string|null} */
+            kind?: "cabang" | "mandiri" | null;
+            /** @enum {string|null} */
+            merchant_status?: "sandbox" | "live" | "suspended" | null;
+            /** @enum {string|null} */
+            verification_status?: "draft" | "submitted" | "approved" | "rejected" | null;
+            /** @enum {string|null} */
+            agreement_status?: "parent_to_sign" | "to_sign" | "signed" | null;
+            nmid?: string | null;
+            /** @enum {string|null} */
+            mode?: "test" | "live" | null;
+            /** Format: date-time */
+            last_synced_at?: string | null;
+        };
+        PitiMerchantCreate: {
+            /**
+             * @default mandiri
+             * @enum {string}
+             */
+            kind: "mandiri";
+            /** @description Nama badan atau usaha */
+            name: string;
+            display_name?: string;
+            /** @description Penanda tangan perjanjian */
+            owner_name: string;
+            /** Format: email */
+            owner_email: string;
+        };
+        PitiVerification: {
+            /** @enum {string} */
+            status: "draft" | "submitted" | "approved" | "rejected";
+            business_type?: string | null;
+            /** @description Yang masih kurang sebelum dikirim */
+            missing: string[];
+            steps: {
+                key: string;
+                title: string;
+                complete: boolean;
+                missing: string[];
+                fix_note?: string | null;
+            }[];
+            documents: {
+                id: string;
+                kind: string;
+                filename: string;
+                content_type: string;
+                /** Format: int64 */
+                size: number;
+                /** Format: date-time */
+                created_at: string;
+            }[];
+            payout_account?: {
+                bank?: string;
+                bank_name?: string;
+                /** @description Disamarkan oleh Piti */
+                account_number?: string;
+                holder_name?: string;
+                /** @enum {string} */
+                status?: "pending" | "verified" | "rejected";
+                note?: string | null;
+            } | null;
+            /** Format: date-time */
+            submitted_at?: string | null;
+            /** Format: date-time */
+            reviewed_at?: string | null;
+            review_note?: string | null;
+            review_items: {
+                step: string;
+                note: string;
+            }[];
+        };
+        /** @description Kolom verifikasi Piti (`docs/research/piti-gateway.md` bagian 9); hanya yang dikirim diubah. */
+        PitiVerificationInput: {
+            /** @enum {string} */
+            business_type?: "individual" | "company";
+            /** @example pt */
+            legal_form?: string;
+            legal_name?: string;
+            owner_name?: string;
+            /** @description 16 angka; disimpan terenkripsi oleh Piti */
+            owner_nik?: string;
+            /** Format: date */
+            birth_date?: string;
+            birth_place?: string;
+            /** @enum {string} */
+            gender?: "male" | "female";
+            occupation?: string;
+            position?: string;
+            id_address?: string;
+            bo_same?: boolean;
+            bo_name?: string;
+            bo_nik?: string;
+            description?: string;
+            website?: string;
+            phone?: string;
+            address?: string;
+            city?: string;
+            province?: string;
+            postal_code?: string;
+            npwp?: string;
+            nib?: string;
+            mcc?: string;
+            monthly_volume?: string;
+            annual_revenue?: string;
+            qris_name?: string;
+            methods?: ("qris" | "va" | "card")[];
+            contact_business_phone?: string;
+            contact_business_email?: string;
+            contact_it_phone?: string;
+            contact_it_email?: string;
+            contact_finance_phone?: string;
+            contact_finance_email?: string;
+        };
+        PitiAgreement: {
+            /** @enum {string} */
+            status: "parent_to_sign" | "to_sign" | "signed";
+            number?: string | null;
+            /** Format: date-time */
+            link_sent_at?: string | null;
+            /** Format: date-time */
+            link_expires_at?: string | null;
+        };
+        ProviderRefund: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            refund_id: string;
+            /**
+             * Format: uuid
+             * @description Pesanan tempat refund dicatat (untuk tautan ke pesanan)
+             */
+            order_id: string;
+            /** @description Nomor struk pesanan itu */
+            order_number: string;
+            /** Format: uuid */
+            intent_id: string;
+            provider_code: string;
+            /**
+             * Format: int64
+             * @description Rupiah
+             */
+            amount: number;
+            /** @enum {string} */
+            status: "queued" | "pending" | "succeeded" | "failed" | "needs_attention" | "retried";
+            /** @description 1, atau lebih setelah jawaban pasti gagal; tiap percobaan punya kunci idempoten sendiri */
+            attempt: number;
+            provider_refund_ref?: string | null;
+            attempts: number;
+            last_error?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        PitiOwnAccount: {
+            /** @description Server punya kunci induk untuk menyimpan kunci milik usaha */
+            enabled: boolean;
+            exists: boolean;
+            /** Format: uuid */
+            account_id?: string | null;
+            /** @enum {string|null} */
+            status?: "pending" | "active" | "suspended" | null;
+            key_configured: boolean;
+            /** @description 4 karakter terakhir kunci API; hanya ini yang keluar dari server */
+            api_key_last4?: string | null;
+            /** @enum {string|null} */
+            mode?: "test" | "live" | null;
+            /** @description Rahasia webhook tersimpan */
+            secret_set: boolean;
+            /** @description Alamat untuk ditempel di dasbor Piti: PUBLIC_BASE_URL + /v1/webhooks/payments/piti/{account_id} */
+            webhook_url?: string | null;
+            /** @description Ada hanya setelah uji koneksi */
+            connection?: {
+                ok: boolean;
+                message: string;
+                /** @description Piti punya alamat webhook untuk kunci ini */
+                webhook_url_set: boolean;
+                /** @description ... dan itu alamat akun ini */
+                webhook_matches: boolean;
+                /** @description Uji kirim webhook dari Piti ke alamat itu terverifikasi dengan rahasia tersimpan; akun baru `active` bila kunci, alamat, dan rahasia semuanya cocok (`message` memuat alasan Indonesia bila tidak) */
+                secret_verified?: boolean;
+                /** Format: date-time */
+                tested_at: string;
+            } | null;
+        };
         PaymentProviderInfo: {
             /** @example mock2 */
             code: string;
@@ -26566,6 +27643,10 @@ export interface components {
             settlement: boolean;
             /** @description Penyedia bawaan server (PAYMENT_PROVIDER) */
             default: boolean;
+            /** @description Bekerja lewat akun usaha (piti, piti_own, CORE-38) */
+            account_bound?: boolean;
+            /** @description Usaha ini punya akun aktif untuk penyedia itu; rute ke penyedia yang belum siap ditolak (422 `payment_account_not_ready`). Selalu true bila bukan account_bound */
+            account_ready?: boolean;
         };
         PaymentRoute: {
             method_code: string;

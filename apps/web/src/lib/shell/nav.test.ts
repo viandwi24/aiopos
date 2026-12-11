@@ -39,12 +39,22 @@ describe("admin navigation", () => {
 
   test("rarely used entries are behind Lainnya, not in the menu, and keep their permissions", () => {
     const menu = navFor({ role: "owner" }).flatMap((g) => g.items.map((i) => i.id));
-    for (const id of ["payments", "reconcile", "sync-review", "audit", "data", "integrations", "billing"])
+    for (const id of [
+      "payments",
+      "digital-payments",
+      "reconcile",
+      "sync-review",
+      "audit",
+      "data",
+      "integrations",
+      "billing",
+    ])
       expect(menu).not.toContain(id);
     expect(moreFor({ role: "owner" }).map((i) => i.id)).toEqual([
       "billing",
       "sync-review",
       "payments",
+      "digital-payments",
       "reconcile",
       "audit",
       "data",

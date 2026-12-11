@@ -58,7 +58,16 @@ function create(): void {
     <div class="grid justify-items-center gap-3 rounded-lg border border-border bg-surface-sunken p-4">
       <span class="text-[13px] text-foreground-2">{m.amount}</span>
       <span class="num text-[30px] leading-none font-medium tracking-[-0.8px]" data-testid="qris-amount">{formatIDR(view.intent.amount)}</span>
-      {#if matrix}
+      {#if view.qrExpired}
+        <div class="grid w-full justify-items-center gap-2 rounded-md border border-dashed border-input bg-card p-4 text-center" data-testid="qris-qr-expired">
+          <p class="text-[16px] font-medium">{m.qrExpired}</p>
+          <p class="text-[14px] text-foreground-2">{m.qrExpiredBody}</p>
+          {#if view.renew === "failed"}
+            <p class="text-[14px] text-destructive-text" role="alert" data-testid="qris-renew-failed">{m.renewFailed}</p>
+          {/if}
+          <Button class="h-[48px] w-full" disabled={!online || view.renew === "busy"} data-testid="qris-renew" onclick={() => void flow.renew()}>{view.renew === "busy" ? m.renewing : m.renew}</Button>
+        </div>
+      {:else if matrix}
         <svg
           viewBox="0 0 {size} {size}"
           class="size-[240px] rounded-md bg-white text-black"
@@ -73,7 +82,11 @@ function create(): void {
       {/if}
       <p class="flex items-baseline gap-2 text-[14px]" aria-live="off">
         <span class="text-foreground-2">{m.waiting}</span>
-        <span class="num font-medium" data-testid="qris-countdown">{fill(m.countdown, { time: countdownText(view.secondsLeft) })}</span>
+        {#if view.qrExpired}
+          <span class="num font-medium" data-testid="qris-countdown">{fill(m.saleCountdown, { time: countdownText(view.secondsLeft) })}</span>
+        {:else}
+          <span class="num font-medium" data-testid="qris-countdown">{fill(m.countdown, { time: countdownText(view.qrSecondsLeft) })}</span>
+        {/if}
       </p>
       <Button variant="outline" class="h-[48px] w-full" aria-label={m.cancelLabel} data-testid="qris-cancel" onclick={() => void flow.cancel()}>{m.cancel}</Button>
     </div>

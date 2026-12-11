@@ -1490,6 +1490,7 @@ type PaymentIntent struct {
 	ClosedAt       *time.Time
 	LateCapture    bool
 	UpdatedAt      time.Time
+	QrExpiresAt    *time.Time
 }
 
 type PaymentIntentAttempt struct {
@@ -1540,13 +1541,46 @@ type PaymentOrphanResolution struct {
 }
 
 type PaymentProviderAccount struct {
-	ID             uuid.UUID
-	BusinessID     uuid.UUID
-	ProviderCode   string
-	Status         string
-	MerchantRef    pgtype.Text
-	CredentialsRef pgtype.Text
-	CreatedAt      time.Time
+	ID                      uuid.UUID
+	BusinessID              uuid.UUID
+	ProviderCode            string
+	Status                  string
+	MerchantRef             pgtype.Text
+	CredentialsRef          pgtype.Text
+	CreatedAt               time.Time
+	CredentialsCiphertext   []byte
+	WebhookSecretCiphertext []byte
+	CredentialsKeyID        pgtype.Text
+	ApiKeyLast4             pgtype.Text
+	Mode                    pgtype.Text
+	MerchantKind            pgtype.Text
+	MerchantStatus          pgtype.Text
+	VerificationStatus      pgtype.Text
+	AgreementStatus         pgtype.Text
+	Nmid                    pgtype.Text
+	LastSyncedAt            *time.Time
+	UpdatedAt               time.Time
+	RegisteredByUser        uuid.NullUUID
+}
+
+type PaymentProviderRefund struct {
+	ID                uuid.UUID
+	BusinessID        uuid.UUID
+	RefundID          uuid.UUID
+	IntentID          uuid.UUID
+	ProviderCode      string
+	ProviderRef       string
+	Amount            int64
+	Attempt           int32
+	Status            string
+	Definite          bool
+	ProviderRefundRef pgtype.Text
+	Attempts          int32
+	NextAttemptAt     time.Time
+	LeasedUntil       *time.Time
+	LastError         pgtype.Text
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
 }
 
 type PaymentReconciliation struct {

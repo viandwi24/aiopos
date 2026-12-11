@@ -5,6 +5,7 @@ import CarrotIcon from "phosphor-svelte/lib/Carrot";
 import ChartBarIcon from "phosphor-svelte/lib/ChartBar";
 import CookingPotIcon from "phosphor-svelte/lib/CookingPot";
 import HandCoinsIcon from "phosphor-svelte/lib/HandCoins";
+import KeyIcon from "phosphor-svelte/lib/Key";
 import MedalIcon from "phosphor-svelte/lib/Medal";
 import MegaphoneIcon from "phosphor-svelte/lib/Megaphone";
 import MotorcycleIcon from "phosphor-svelte/lib/Motorcycle";
@@ -27,6 +28,7 @@ export const ICON_COMPONENTS: Record<IconName, Component> = {
   ChartBar: ChartBarIcon,
   CookingPot: CookingPotIcon,
   HandCoins: HandCoinsIcon,
+  Key: KeyIcon,
   Medal: MedalIcon,
   Megaphone: MegaphoneIcon,
   Motorcycle: MotorcycleIcon,

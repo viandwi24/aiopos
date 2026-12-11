@@ -18,6 +18,7 @@ export const MODULE_ICONS = {
   "retail.units": "Ruler",
   "retail.imei": "Barcode",
   "retail.bundles": "Package",
+  "payments.piti_own": "Key",
   "example.note": "ChartBar",
 } as const;
 
@@ -47,6 +48,7 @@ const MODULE_HREFS: Record<string, string> = {
   "retail.units": "/admin/satuan",
   "retail.imei": "/admin/nomor-seri",
   "retail.bundles": "/admin/paket",
+  "payments.piti_own": "/admin/pembayaran/digital/piti-sendiri",
   "insights.daily_tally": "/admin",
 };
 

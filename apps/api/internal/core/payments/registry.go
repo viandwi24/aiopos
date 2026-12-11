@@ -72,6 +72,7 @@ type candidate struct {
 	code string
 	p    provider.Provider
 	role string
+	err  error // why an account-bound provider could not be bound (shown to the owner when nothing else is usable)
 }
 
 // plan is the ordered providers for one intent and the fallback rule.
@@ -82,8 +83,11 @@ type plan struct {
 
 func (c candidate) usable() bool { return c.p != nil && c.p.Capabilities().QRISDynamic }
 
-// planFor reads the route of the method. No route row: the server default alone.
-func (s *IntentService) planFor(ctx context.Context, q *store.Queries, businessID uuid.UUID, method string) (plan, error) {
+// planFor reads the route of the method. No route row: the server default alone. A provider that is bound to
+// the business's account (Piti) is bound here, inside the transaction: without an active account it is not a
+// usable candidate, and when nothing else is usable the owner is told why.
+func (s *IntentService) planFor(ctx context.Context, tx pgx.Tx, businessID uuid.UUID, method string) (plan, error) {
+	q := store.New(tx)
 	rows, err := q.ListRoutesForMethod(ctx, store.ListRoutesForMethodParams{BusinessID: businessID, MethodCode: method})
 	if err != nil {
 		return plan{}, fmt.Errorf("read routes: %w", err)
@@ -91,7 +95,7 @@ func (s *IntentService) planFor(ctx context.Context, q *store.Queries, businessI
 	pl := plan{fallbackOn: api.FallbackOnFailure}
 	if len(rows) == 0 {
 		if s.reg.def != nil {
-			pl.cands = []candidate{{code: s.reg.def.Code(), p: s.reg.def, role: "primary"}}
+			pl.cands = []candidate{s.candidate(ctx, tx, businessID, s.reg.def.Code(), "primary")}
 		}
 	}
 	for i, r := range rows {
@@ -104,25 +108,39 @@ func (s *IntentService) planFor(ctx context.Context, q *store.Queries, businessI
 		} else {
 			pl.fallbackOn = r.FallbackOn
 		}
-		pl.cands = append(pl.cands, candidate{code: r.ProviderCode, p: s.reg.get(r.ProviderCode), role: role})
+		pl.cands = append(pl.cands, s.candidate(ctx, tx, businessID, r.ProviderCode, role))
 	}
+	var notReady error
 	for _, c := range pl.cands {
 		if c.usable() {
 			return pl, nil
 		}
+		if c.err != nil && notReady == nil {
+			notReady = c.err
+		}
+	}
+	if notReady != nil {
+		return plan{}, notReady
 	}
 	return plan{}, api.ErrProviderUnavailable.WithDetail("Belum ada penyedia QRIS yang aktif. Pakai metode lain.")
 }
 
+// candidate builds one candidate; an account-bound provider is bound to the business's account (p nil and err
+// set when the business has none that works).
+func (s *IntentService) candidate(ctx context.Context, tx pgx.Tx, businessID uuid.UUID, code, role string) candidate {
+	p, err := s.bind(ctx, tx, businessID, code)
+	return candidate{code: code, p: p, role: role, err: err}
+}
+
 // startAt is where a charge resumes: at the provider the intent already names (a resend never goes back
 // to an earlier provider), or, when the route changed since, at that provider alone.
-func (pl plan) startAt(code string, r *registry) []candidate {
+func (pl plan) startAt(ctx context.Context, tx pgx.Tx, s *IntentService, businessID uuid.UUID, code string) []candidate {
 	for i, c := range pl.cands {
 		if c.code == code {
 			return pl.cands[i:]
 		}
 	}
-	return []candidate{{code: code, p: r.get(code), role: "primary"}}
+	return []candidate{s.candidate(ctx, tx, businessID, code, "primary")}
 }
 
 // firstUsable is the index of the first usable candidate (the provider a new intent is stored with).

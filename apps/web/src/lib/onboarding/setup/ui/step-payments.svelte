@@ -37,7 +37,7 @@ function setMethod(code: string, on: boolean) {
         {/if}
       {/each}
     </div>
-    <p class="py-2 text-[13px] text-muted-foreground">{m.qris} <a href="/admin/pengaturan" class="font-medium text-primary-strong hover:text-primary-hover">{m.qrisOpen}</a></p>
+    <p class="py-2 text-[13px] text-muted-foreground">{m.qris} <a href="/admin/pembayaran/digital" data-testid="setup-qris-link" class="font-medium text-primary-strong hover:text-primary-hover">{m.qrisOpen}</a></p>
   </section>
 
   <TaxFields {wizard} />

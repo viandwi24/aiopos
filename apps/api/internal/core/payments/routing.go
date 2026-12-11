@@ -16,13 +16,21 @@ import (
 	"pos/api/internal/core/payments/store"
 )
 
-func (s *IntentService) providerInfos() []api.ProviderInfo {
+// providerInfos lists the registered providers; an account-bound one says whether this business has an
+// active account for it (the route screen offers it only then).
+func (s *IntentService) providerInfos(ctx context.Context, tx pgx.Tx, businessID uuid.UUID) []api.ProviderInfo {
 	out := make([]api.ProviderInfo, 0, len(s.reg.byCode))
 	for _, code := range s.reg.codes() {
 		p := s.reg.get(code)
 		_, settles := p.(provider.SettlementSource)
-		out = append(out, api.ProviderInfo{Code: code, QRIS: p.Capabilities().QRISDynamic, Cancel: p.Capabilities().Cancel,
-			Settlement: settles, Default: s.reg.def != nil && s.reg.def.Code() == code})
+		_, bound := p.(provider.AccountBound)
+		info := api.ProviderInfo{Code: code, QRIS: p.Capabilities().QRISDynamic, Cancel: p.Capabilities().Cancel,
+			Settlement: settles, Default: s.reg.def != nil && s.reg.def.Code() == code, AccountBound: bound, AccountReady: true}
+		if bound {
+			bp, err := s.bind(ctx, tx, businessID, code)
+			info.AccountReady = err == nil && bp != nil
+		}
+		out = append(out, info)
 	}
 	return out
 }
@@ -55,12 +63,13 @@ func (s *IntentService) routeOf(m store.ListQRISMethodsRow, rows []store.ListRou
 
 // Routes implements api.Routing.
 func (s *IntentService) Routes(ctx context.Context, businessID uuid.UUID) (api.RoutesView, error) {
-	view := api.RoutesView{Providers: s.providerInfos()}
+	view := api.RoutesView{}
 	if s.reg.def != nil {
 		view.DefaultProvider = s.reg.def.Code()
 	}
 	err := s.run.ReadTx(ctx, businessID, func(ctx context.Context, tx pgx.Tx) error {
 		q := store.New(tx)
+		view.Providers = s.providerInfos(ctx, tx, businessID)
 		methods, err := q.ListQRISMethods(ctx, businessID)
 		if err != nil {
 			return fmt.Errorf("list qris methods: %w", err)
@@ -131,6 +140,14 @@ func (s *IntentService) SetRoute(ctx context.Context, businessID uuid.UUID, meth
 		}
 		if m == nil {
 			return api.ErrMethodUnsupported.WithDetail("Metode %q bukan metode QRIS.", methodCode)
+		}
+		// A provider that works through the business's own account can be routed to only once that account is active.
+		for _, code := range []string{in.Primary, in.Fallback} {
+			if _, bound := s.reg.get(code).(provider.AccountBound); code != "" && bound {
+				if _, err := s.bind(ctx, tx, businessID, code); err != nil {
+					return err
+				}
+			}
 		}
 		if err := q.DeleteRoutesForMethod(ctx, store.DeleteRoutesForMethodParams{BusinessID: businessID, MethodCode: methodCode}); err != nil {
 			return fmt.Errorf("clear routes: %w", err)

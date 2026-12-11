@@ -1094,6 +1094,107 @@ const (
 	PaymentSettlementReportOpenStatusUnsettled         PaymentSettlementReportOpenStatus = "unsettled"
 )
 
+// Defines values for PitiAgreementStatus.
+const (
+	PitiAgreementStatusParentToSign PitiAgreementStatus = "parent_to_sign"
+	PitiAgreementStatusSigned       PitiAgreementStatus = "signed"
+	PitiAgreementStatusToSign       PitiAgreementStatus = "to_sign"
+)
+
+// Defines values for PitiMerchantAccountStatus.
+const (
+	PitiMerchantAccountStatusActive    PitiMerchantAccountStatus = "active"
+	PitiMerchantAccountStatusNone      PitiMerchantAccountStatus = "none"
+	PitiMerchantAccountStatusPending   PitiMerchantAccountStatus = "pending"
+	PitiMerchantAccountStatusSuspended PitiMerchantAccountStatus = "suspended"
+)
+
+// Defines values for PitiMerchantAgreementStatus.
+const (
+	PitiMerchantAgreementStatusParentToSign PitiMerchantAgreementStatus = "parent_to_sign"
+	PitiMerchantAgreementStatusSigned       PitiMerchantAgreementStatus = "signed"
+	PitiMerchantAgreementStatusToSign       PitiMerchantAgreementStatus = "to_sign"
+)
+
+// Defines values for PitiMerchantKind.
+const (
+	PitiMerchantKindCabang  PitiMerchantKind = "cabang"
+	PitiMerchantKindMandiri PitiMerchantKind = "mandiri"
+)
+
+// Defines values for PitiMerchantMerchantStatus.
+const (
+	PitiMerchantMerchantStatusLive      PitiMerchantMerchantStatus = "live"
+	PitiMerchantMerchantStatusSandbox   PitiMerchantMerchantStatus = "sandbox"
+	PitiMerchantMerchantStatusSuspended PitiMerchantMerchantStatus = "suspended"
+)
+
+// Defines values for PitiMerchantMode.
+const (
+	PitiMerchantModeLive PitiMerchantMode = "live"
+	PitiMerchantModeTest PitiMerchantMode = "test"
+)
+
+// Defines values for PitiMerchantVerificationStatus.
+const (
+	PitiMerchantVerificationStatusApproved  PitiMerchantVerificationStatus = "approved"
+	PitiMerchantVerificationStatusDraft     PitiMerchantVerificationStatus = "draft"
+	PitiMerchantVerificationStatusRejected  PitiMerchantVerificationStatus = "rejected"
+	PitiMerchantVerificationStatusSubmitted PitiMerchantVerificationStatus = "submitted"
+)
+
+// Defines values for PitiMerchantCreateKind.
+const (
+	PitiMerchantCreateKindMandiri PitiMerchantCreateKind = "mandiri"
+)
+
+// Defines values for PitiOwnAccountMode.
+const (
+	Live PitiOwnAccountMode = "live"
+	Test PitiOwnAccountMode = "test"
+)
+
+// Defines values for PitiOwnAccountStatus.
+const (
+	PitiOwnAccountStatusActive    PitiOwnAccountStatus = "active"
+	PitiOwnAccountStatusPending   PitiOwnAccountStatus = "pending"
+	PitiOwnAccountStatusSuspended PitiOwnAccountStatus = "suspended"
+)
+
+// Defines values for PitiVerificationPayoutAccountStatus.
+const (
+	PitiVerificationPayoutAccountStatusPending  PitiVerificationPayoutAccountStatus = "pending"
+	PitiVerificationPayoutAccountStatusRejected PitiVerificationPayoutAccountStatus = "rejected"
+	PitiVerificationPayoutAccountStatusVerified PitiVerificationPayoutAccountStatus = "verified"
+)
+
+// Defines values for PitiVerificationStatus.
+const (
+	PitiVerificationStatusApproved  PitiVerificationStatus = "approved"
+	PitiVerificationStatusDraft     PitiVerificationStatus = "draft"
+	PitiVerificationStatusRejected  PitiVerificationStatus = "rejected"
+	PitiVerificationStatusSubmitted PitiVerificationStatus = "submitted"
+)
+
+// Defines values for PitiVerificationInputBusinessType.
+const (
+	Company    PitiVerificationInputBusinessType = "company"
+	Individual PitiVerificationInputBusinessType = "individual"
+)
+
+// Defines values for PitiVerificationInputGender.
+const (
+	Female PitiVerificationInputGender = "female"
+	Male   PitiVerificationInputGender = "male"
+)
+
+// Defines values for PitiVerificationInputMethods.
+const (
+	PitiVerificationInputMethodsCard PitiVerificationInputMethods = "card"
+	PitiVerificationInputMethodsQris PitiVerificationInputMethods = "qris"
+	PitiVerificationInputMethodsVa   PitiVerificationInputMethods = "va"
+)
+
 // Defines values for Preset.
 const (
 	PresetFnb     Preset = "fnb"
@@ -1147,6 +1248,16 @@ const (
 // Defines values for ProfitLossReportGrossProfitHiddenReason.
 const (
 	ProfitLossReportGrossProfitHiddenReasonPermission ProfitLossReportGrossProfitHiddenReason = "permission"
+)
+
+// Defines values for ProviderRefundStatus.
+const (
+	ProviderRefundStatusFailed         ProviderRefundStatus = "failed"
+	ProviderRefundStatusNeedsAttention ProviderRefundStatus = "needs_attention"
+	ProviderRefundStatusPending        ProviderRefundStatus = "pending"
+	ProviderRefundStatusQueued         ProviderRefundStatus = "queued"
+	ProviderRefundStatusRetried        ProviderRefundStatus = "retried"
+	ProviderRefundStatusSucceeded      ProviderRefundStatus = "succeeded"
 )
 
 // Defines values for PublicOrderStatus.
@@ -1620,10 +1731,10 @@ const (
 
 // Defines values for UpdateSettingsRequestRoundingMode.
 const (
-	UpdateSettingsRequestRoundingModeDown    UpdateSettingsRequestRoundingMode = "down"
-	UpdateSettingsRequestRoundingModeNearest UpdateSettingsRequestRoundingMode = "nearest"
-	UpdateSettingsRequestRoundingModeNone    UpdateSettingsRequestRoundingMode = "none"
-	UpdateSettingsRequestRoundingModeUp      UpdateSettingsRequestRoundingMode = "up"
+	Down    UpdateSettingsRequestRoundingMode = "down"
+	Nearest UpdateSettingsRequestRoundingMode = "nearest"
+	None    UpdateSettingsRequestRoundingMode = "none"
+	Up      UpdateSettingsRequestRoundingMode = "up"
 )
 
 // Defines values for UpdateSettingsRequestRoundingUnit.
@@ -1935,6 +2046,16 @@ const (
 	PostPaymentsMockSimulateJSONBodyOutcomePaid    PostPaymentsMockSimulateJSONBodyOutcome = "paid"
 )
 
+// Defines values for GetPaymentsProviderRefundsParamsStatus.
+const (
+	GetPaymentsProviderRefundsParamsStatusFailed         GetPaymentsProviderRefundsParamsStatus = "failed"
+	GetPaymentsProviderRefundsParamsStatusNeedsAttention GetPaymentsProviderRefundsParamsStatus = "needs_attention"
+	GetPaymentsProviderRefundsParamsStatusPending        GetPaymentsProviderRefundsParamsStatus = "pending"
+	GetPaymentsProviderRefundsParamsStatusQueued         GetPaymentsProviderRefundsParamsStatus = "queued"
+	GetPaymentsProviderRefundsParamsStatusRetried        GetPaymentsProviderRefundsParamsStatus = "retried"
+	GetPaymentsProviderRefundsParamsStatusSucceeded      GetPaymentsProviderRefundsParamsStatus = "succeeded"
+)
+
 // Defines values for GetPaymentsReconciliationParamsStatus.
 const (
 	GetPaymentsReconciliationParamsStatusAmountMismatch    GetPaymentsReconciliationParamsStatus = "amount_mismatch"
@@ -2028,10 +2149,10 @@ const (
 
 // Defines values for GetPurchasingInvoiceScansParamsStatus.
 const (
-	Converted GetPurchasingInvoiceScansParamsStatus = "converted"
-	Discarded GetPurchasingInvoiceScansParamsStatus = "discarded"
-	Failed    GetPurchasingInvoiceScansParamsStatus = "failed"
-	Ready     GetPurchasingInvoiceScansParamsStatus = "ready"
+	GetPurchasingInvoiceScansParamsStatusConverted GetPurchasingInvoiceScansParamsStatus = "converted"
+	GetPurchasingInvoiceScansParamsStatusDiscarded GetPurchasingInvoiceScansParamsStatus = "discarded"
+	GetPurchasingInvoiceScansParamsStatusFailed    GetPurchasingInvoiceScansParamsStatus = "failed"
+	GetPurchasingInvoiceScansParamsStatusReady     GetPurchasingInvoiceScansParamsStatus = "ready"
 )
 
 // Defines values for GetPurchasingReportParamsGroupBy.
@@ -2056,8 +2177,8 @@ const (
 
 // Defines values for PostPurchasingReturnsReturnIdSendJSONBodySettlement.
 const (
-	Bill   PostPurchasingReturnsReturnIdSendJSONBodySettlement = "bill"
-	Credit PostPurchasingReturnsReturnIdSendJSONBodySettlement = "credit"
+	PostPurchasingReturnsReturnIdSendJSONBodySettlementBill   PostPurchasingReturnsReturnIdSendJSONBodySettlement = "bill"
+	PostPurchasingReturnsReturnIdSendJSONBodySettlementCredit PostPurchasingReturnsReturnIdSendJSONBodySettlement = "credit"
 )
 
 // Defines values for GetPurchasingSuppliersExportParamsFormat.
@@ -2256,8 +2377,8 @@ const (
 
 // Defines values for GetSyncReviewsParamsStatus.
 const (
-	Open     GetSyncReviewsParamsStatus = "open"
-	Resolved GetSyncReviewsParamsStatus = "resolved"
+	GetSyncReviewsParamsStatusOpen     GetSyncReviewsParamsStatus = "open"
+	GetSyncReviewsParamsStatusResolved GetSyncReviewsParamsStatus = "resolved"
 )
 
 // Defines values for GetSyncReviewsParamsResult.
@@ -6950,15 +7071,21 @@ type PaymentIntent struct {
 	Amount Money `json:"amount"`
 
 	// CapturedAmount Nominal menurut penyedia; pembayaran di order.complete harus sama dengan ini
-	CapturedAmount *Money             `json:"captured_amount"`
-	CapturedAt     *time.Time         `json:"captured_at"`
-	ExpiresAt      time.Time          `json:"expires_at"`
-	Id             openapi_types.UUID `json:"id"`
-	MethodCode     string             `json:"method_code"`
-	OrderId        openapi_types.UUID `json:"order_id"`
+	CapturedAmount *Money     `json:"captured_amount"`
+	CapturedAt     *time.Time `json:"captured_at"`
+
+	// ExpiresAt Batas tagihan (jendela penjualan
+	ExpiresAt  time.Time          `json:"expires_at"`
+	Id         openapi_types.UUID `json:"id"`
+	MethodCode string             `json:"method_code"`
+	OrderId    openapi_types.UUID `json:"order_id"`
 
 	// PaymentId Pembayaran yang sudah memakai tagihan ini
 	PaymentId *openapi_types.UUID `json:"payment_id"`
+
+	// QrExpiresAt Kapan kode QR itu sendiri mati, bila penyedia menyebutkannya (Piti: beberapa menit, jauh lebih singkat dari
+	// `expires_at`). Tampilkan hitung mundur dari sini; menjelang habis panggil `renew-qr`. Null: QR berlaku selama tagihan.
+	QrExpiresAt *time.Time `json:"qr_expires_at"`
 
 	// QrPayload Isi QRIS yang dirender perangkat menjadi kode QR
 	QrPayload string              `json:"qr_payload"`
@@ -7046,8 +7173,13 @@ type PaymentMethodRow struct {
 
 // PaymentProviderInfo defines model for PaymentProviderInfo.
 type PaymentProviderInfo struct {
-	Cancel bool   `json:"cancel"`
-	Code   string `json:"code"`
+	// AccountBound Bekerja lewat akun usaha (piti, piti_own, CORE-38)
+	AccountBound *bool `json:"account_bound,omitempty"`
+
+	// AccountReady Usaha ini punya akun aktif untuk penyedia itu; rute ke penyedia yang belum siap ditolak (422 `payment_account_not_ready`). Selalu true bila bukan account_bound
+	AccountReady *bool  `json:"account_ready,omitempty"`
+	Cancel       bool   `json:"cancel"`
+	Code         string `json:"code"`
 
 	// Default Penyedia bawaan server (PAYMENT_PROVIDER)
 	Default bool `json:"default"`
@@ -7240,6 +7372,211 @@ type Person struct {
 	Id   openapi_types.UUID `json:"id"`
 	Name string             `json:"name"`
 }
+
+// PitiAgreement defines model for PitiAgreement.
+type PitiAgreement struct {
+	LinkExpiresAt *time.Time          `json:"link_expires_at"`
+	LinkSentAt    *time.Time          `json:"link_sent_at"`
+	Number        *string             `json:"number"`
+	Status        PitiAgreementStatus `json:"status"`
+}
+
+// PitiAgreementStatus defines model for PitiAgreement.Status.
+type PitiAgreementStatus string
+
+// PitiMerchant defines model for PitiMerchant.
+type PitiMerchant struct {
+	AccountId *openapi_types.UUID `json:"account_id"`
+
+	// AccountStatus `active`: QRIS boleh diarahkan ke piti
+	AccountStatus   PitiMerchantAccountStatus    `json:"account_status"`
+	AgreementStatus *PitiMerchantAgreementStatus `json:"agreement_status"`
+
+	// Configured Server punya kunci platform Piti
+	Configured     bool                        `json:"configured"`
+	Kind           *PitiMerchantKind           `json:"kind"`
+	LastSyncedAt   *time.Time                  `json:"last_synced_at"`
+	MerchantRef    *string                     `json:"merchant_ref"`
+	MerchantStatus *PitiMerchantMerchantStatus `json:"merchant_status"`
+	Mode           *PitiMerchantMode           `json:"mode"`
+	Nmid           *string                     `json:"nmid"`
+
+	// Registered Usaha sudah didaftarkan sebagai sub-merchant
+	Registered         bool                            `json:"registered"`
+	VerificationStatus *PitiMerchantVerificationStatus `json:"verification_status"`
+}
+
+// PitiMerchantAccountStatus `active`: QRIS boleh diarahkan ke piti
+type PitiMerchantAccountStatus string
+
+// PitiMerchantAgreementStatus defines model for PitiMerchant.AgreementStatus.
+type PitiMerchantAgreementStatus string
+
+// PitiMerchantKind defines model for PitiMerchant.Kind.
+type PitiMerchantKind string
+
+// PitiMerchantMerchantStatus defines model for PitiMerchant.MerchantStatus.
+type PitiMerchantMerchantStatus string
+
+// PitiMerchantMode defines model for PitiMerchant.Mode.
+type PitiMerchantMode string
+
+// PitiMerchantVerificationStatus defines model for PitiMerchant.VerificationStatus.
+type PitiMerchantVerificationStatus string
+
+// PitiMerchantCreate defines model for PitiMerchantCreate.
+type PitiMerchantCreate struct {
+	DisplayName *string                 `json:"display_name,omitempty"`
+	Kind        *PitiMerchantCreateKind `json:"kind,omitempty"`
+
+	// Name Nama badan atau usaha
+	Name       string              `json:"name"`
+	OwnerEmail openapi_types.Email `json:"owner_email"`
+
+	// OwnerName Penanda tangan perjanjian
+	OwnerName string `json:"owner_name"`
+}
+
+// PitiMerchantCreateKind defines model for PitiMerchantCreate.Kind.
+type PitiMerchantCreateKind string
+
+// PitiOwnAccount defines model for PitiOwnAccount.
+type PitiOwnAccount struct {
+	AccountId *openapi_types.UUID `json:"account_id"`
+
+	// ApiKeyLast4 4 karakter terakhir kunci API; hanya ini yang keluar dari server
+	ApiKeyLast4 *string `json:"api_key_last4"`
+
+	// Connection Ada hanya setelah uji koneksi
+	Connection *struct {
+		Message string `json:"message"`
+		Ok      bool   `json:"ok"`
+
+		// SecretVerified Uji kirim webhook dari Piti ke alamat itu terverifikasi dengan rahasia tersimpan; akun baru `active` bila kunci, alamat, dan rahasia semuanya cocok (`message` memuat alasan Indonesia bila tidak)
+		SecretVerified *bool     `json:"secret_verified,omitempty"`
+		TestedAt       time.Time `json:"tested_at"`
+
+		// WebhookMatches ... dan itu alamat akun ini
+		WebhookMatches bool `json:"webhook_matches"`
+
+		// WebhookUrlSet Piti punya alamat webhook untuk kunci ini
+		WebhookUrlSet bool `json:"webhook_url_set"`
+	} `json:"connection"`
+
+	// Enabled Server punya kunci induk untuk menyimpan kunci milik usaha
+	Enabled       bool                `json:"enabled"`
+	Exists        bool                `json:"exists"`
+	KeyConfigured bool                `json:"key_configured"`
+	Mode          *PitiOwnAccountMode `json:"mode"`
+
+	// SecretSet Rahasia webhook tersimpan
+	SecretSet bool                  `json:"secret_set"`
+	Status    *PitiOwnAccountStatus `json:"status"`
+
+	// WebhookUrl Alamat untuk ditempel di dasbor Piti: PUBLIC_BASE_URL + /v1/webhooks/payments/piti/{account_id}
+	WebhookUrl *string `json:"webhook_url"`
+}
+
+// PitiOwnAccountMode defines model for PitiOwnAccount.Mode.
+type PitiOwnAccountMode string
+
+// PitiOwnAccountStatus defines model for PitiOwnAccount.Status.
+type PitiOwnAccountStatus string
+
+// PitiVerification defines model for PitiVerification.
+type PitiVerification struct {
+	BusinessType *string `json:"business_type"`
+	Documents    []struct {
+		ContentType string    `json:"content_type"`
+		CreatedAt   time.Time `json:"created_at"`
+		Filename    string    `json:"filename"`
+		Id          string    `json:"id"`
+		Kind        string    `json:"kind"`
+		Size        int64     `json:"size"`
+	} `json:"documents"`
+
+	// Missing Yang masih kurang sebelum dikirim
+	Missing       []string `json:"missing"`
+	PayoutAccount *struct {
+		// AccountNumber Disamarkan oleh Piti
+		AccountNumber *string                              `json:"account_number,omitempty"`
+		Bank          *string                              `json:"bank,omitempty"`
+		BankName      *string                              `json:"bank_name,omitempty"`
+		HolderName    *string                              `json:"holder_name,omitempty"`
+		Note          *string                              `json:"note"`
+		Status        *PitiVerificationPayoutAccountStatus `json:"status,omitempty"`
+	} `json:"payout_account"`
+	ReviewItems []struct {
+		Note string `json:"note"`
+		Step string `json:"step"`
+	} `json:"review_items"`
+	ReviewNote *string                `json:"review_note"`
+	ReviewedAt *time.Time             `json:"reviewed_at"`
+	Status     PitiVerificationStatus `json:"status"`
+	Steps      []struct {
+		Complete bool     `json:"complete"`
+		FixNote  *string  `json:"fix_note"`
+		Key      string   `json:"key"`
+		Missing  []string `json:"missing"`
+		Title    string   `json:"title"`
+	} `json:"steps"`
+	SubmittedAt *time.Time `json:"submitted_at"`
+}
+
+// PitiVerificationPayoutAccountStatus defines model for PitiVerification.PayoutAccount.Status.
+type PitiVerificationPayoutAccountStatus string
+
+// PitiVerificationStatus defines model for PitiVerification.Status.
+type PitiVerificationStatus string
+
+// PitiVerificationInput Kolom verifikasi Piti (`docs/research/piti-gateway.md` bagian 9); hanya yang dikirim diubah.
+type PitiVerificationInput struct {
+	Address              *string                            `json:"address,omitempty"`
+	AnnualRevenue        *string                            `json:"annual_revenue,omitempty"`
+	BirthDate            *openapi_types.Date                `json:"birth_date,omitempty"`
+	BirthPlace           *string                            `json:"birth_place,omitempty"`
+	BoName               *string                            `json:"bo_name,omitempty"`
+	BoNik                *string                            `json:"bo_nik,omitempty"`
+	BoSame               *bool                              `json:"bo_same,omitempty"`
+	BusinessType         *PitiVerificationInputBusinessType `json:"business_type,omitempty"`
+	City                 *string                            `json:"city,omitempty"`
+	ContactBusinessEmail *string                            `json:"contact_business_email,omitempty"`
+	ContactBusinessPhone *string                            `json:"contact_business_phone,omitempty"`
+	ContactFinanceEmail  *string                            `json:"contact_finance_email,omitempty"`
+	ContactFinancePhone  *string                            `json:"contact_finance_phone,omitempty"`
+	ContactItEmail       *string                            `json:"contact_it_email,omitempty"`
+	ContactItPhone       *string                            `json:"contact_it_phone,omitempty"`
+	Description          *string                            `json:"description,omitempty"`
+	Gender               *PitiVerificationInputGender       `json:"gender,omitempty"`
+	IdAddress            *string                            `json:"id_address,omitempty"`
+	LegalForm            *string                            `json:"legal_form,omitempty"`
+	LegalName            *string                            `json:"legal_name,omitempty"`
+	Mcc                  *string                            `json:"mcc,omitempty"`
+	Methods              *[]PitiVerificationInputMethods    `json:"methods,omitempty"`
+	MonthlyVolume        *string                            `json:"monthly_volume,omitempty"`
+	Nib                  *string                            `json:"nib,omitempty"`
+	Npwp                 *string                            `json:"npwp,omitempty"`
+	Occupation           *string                            `json:"occupation,omitempty"`
+	OwnerName            *string                            `json:"owner_name,omitempty"`
+
+	// OwnerNik 16 angka; disimpan terenkripsi oleh Piti
+	OwnerNik   *string `json:"owner_nik,omitempty"`
+	Phone      *string `json:"phone,omitempty"`
+	Position   *string `json:"position,omitempty"`
+	PostalCode *string `json:"postal_code,omitempty"`
+	Province   *string `json:"province,omitempty"`
+	QrisName   *string `json:"qris_name,omitempty"`
+	Website    *string `json:"website,omitempty"`
+}
+
+// PitiVerificationInputBusinessType defines model for PitiVerificationInput.BusinessType.
+type PitiVerificationInputBusinessType string
+
+// PitiVerificationInputGender defines model for PitiVerificationInput.Gender.
+type PitiVerificationInputGender string
+
+// PitiVerificationInputMethods defines model for PitiVerificationInput.Methods.
+type PitiVerificationInputMethods string
 
 // Preset Preset jenis usaha (CORE-02). `fnb` "Kafe dan restoran" (tagihan terbuka berlabel "Meja"), `retail` "Toko retail" (kolom cari dan pindai barcode di atas grid), `service` "Jasa dan salon", `other` "Lainnya". Hanya mengubah nilai awal layar; data tidak berubah.
 type Preset string
@@ -7593,6 +7930,34 @@ type PromoUsageRow struct {
 	// Sales Rupiah bulat
 	Sales Money `json:"sales"`
 }
+
+// ProviderRefund defines model for ProviderRefund.
+type ProviderRefund struct {
+	// Amount Rupiah
+	Amount int64 `json:"amount"`
+
+	// Attempt 1, atau lebih setelah jawaban pasti gagal; tiap percobaan punya kunci idempoten sendiri
+	Attempt   int                `json:"attempt"`
+	Attempts  int                `json:"attempts"`
+	CreatedAt time.Time          `json:"created_at"`
+	Id        openapi_types.UUID `json:"id"`
+	IntentId  openapi_types.UUID `json:"intent_id"`
+	LastError *string            `json:"last_error"`
+
+	// OrderId Pesanan tempat refund dicatat (untuk tautan ke pesanan)
+	OrderId openapi_types.UUID `json:"order_id"`
+
+	// OrderNumber Nomor struk pesanan itu
+	OrderNumber       string               `json:"order_number"`
+	ProviderCode      string               `json:"provider_code"`
+	ProviderRefundRef *string              `json:"provider_refund_ref"`
+	RefundId          openapi_types.UUID   `json:"refund_id"`
+	Status            ProviderRefundStatus `json:"status"`
+	UpdatedAt         time.Time            `json:"updated_at"`
+}
+
+// ProviderRefundStatus defines model for ProviderRefund.Status.
+type ProviderRefundStatus string
 
 // PublicCustomer defines model for PublicCustomer.
 type PublicCustomer struct {
@@ -12531,6 +12896,134 @@ type PostPaymentsOrphansIntentIdRefundedOutsideParams struct {
 	XBusinessId BusinessId `json:"X-Business-Id"`
 }
 
+// GetPaymentsPitiMerchantParams defines parameters for GetPaymentsPitiMerchant.
+type GetPaymentsPitiMerchantParams struct {
+	// XBusinessId Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat.
+	XBusinessId BusinessId `json:"X-Business-Id"`
+}
+
+// PostPaymentsPitiMerchantParams defines parameters for PostPaymentsPitiMerchant.
+type PostPaymentsPitiMerchantParams struct {
+	// XBusinessId Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat.
+	XBusinessId BusinessId `json:"X-Business-Id"`
+}
+
+// PostPaymentsPitiMerchantAgreementLinkJSONBody defines parameters for PostPaymentsPitiMerchantAgreementLink.
+type PostPaymentsPitiMerchantAgreementLinkJSONBody struct {
+	Email *openapi_types.Email `json:"email,omitempty"`
+	Name  *string              `json:"name,omitempty"`
+}
+
+// PostPaymentsPitiMerchantAgreementLinkParams defines parameters for PostPaymentsPitiMerchantAgreementLink.
+type PostPaymentsPitiMerchantAgreementLinkParams struct {
+	// XBusinessId Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat.
+	XBusinessId BusinessId `json:"X-Business-Id"`
+}
+
+// PostPaymentsPitiMerchantDocumentsMultipartBody defines parameters for PostPaymentsPitiMerchantDocuments.
+type PostPaymentsPitiMerchantDocumentsMultipartBody struct {
+	File openapi_types.File `json:"file"`
+	Kind string             `json:"kind"`
+}
+
+// PostPaymentsPitiMerchantDocumentsParams defines parameters for PostPaymentsPitiMerchantDocuments.
+type PostPaymentsPitiMerchantDocumentsParams struct {
+	// XBusinessId Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat.
+	XBusinessId BusinessId `json:"X-Business-Id"`
+}
+
+// PutPaymentsPitiMerchantPayoutAccountJSONBody defines parameters for PutPaymentsPitiMerchantPayoutAccount.
+type PutPaymentsPitiMerchantPayoutAccountJSONBody struct {
+	AccountNumber string `json:"account_number"`
+
+	// Bank Kode bank Piti (bca, bni, bri, mandiri, ...)
+	Bank       string `json:"bank"`
+	HolderName string `json:"holder_name"`
+}
+
+// PutPaymentsPitiMerchantPayoutAccountParams defines parameters for PutPaymentsPitiMerchantPayoutAccount.
+type PutPaymentsPitiMerchantPayoutAccountParams struct {
+	// XBusinessId Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat.
+	XBusinessId BusinessId `json:"X-Business-Id"`
+}
+
+// PostPaymentsPitiMerchantRefreshParams defines parameters for PostPaymentsPitiMerchantRefresh.
+type PostPaymentsPitiMerchantRefreshParams struct {
+	// XBusinessId Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat.
+	XBusinessId BusinessId `json:"X-Business-Id"`
+}
+
+// PostPaymentsPitiMerchantSubmitParams defines parameters for PostPaymentsPitiMerchantSubmit.
+type PostPaymentsPitiMerchantSubmitParams struct {
+	// XBusinessId Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat.
+	XBusinessId BusinessId `json:"X-Business-Id"`
+}
+
+// GetPaymentsPitiMerchantVerificationParams defines parameters for GetPaymentsPitiMerchantVerification.
+type GetPaymentsPitiMerchantVerificationParams struct {
+	// XBusinessId Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat.
+	XBusinessId BusinessId `json:"X-Business-Id"`
+}
+
+// PatchPaymentsPitiMerchantVerificationParams defines parameters for PatchPaymentsPitiMerchantVerification.
+type PatchPaymentsPitiMerchantVerificationParams struct {
+	// XBusinessId Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat.
+	XBusinessId BusinessId `json:"X-Business-Id"`
+}
+
+// DeletePaymentsPitiOwnParams defines parameters for DeletePaymentsPitiOwn.
+type DeletePaymentsPitiOwnParams struct {
+	// XBusinessId Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat.
+	XBusinessId BusinessId `json:"X-Business-Id"`
+}
+
+// GetPaymentsPitiOwnParams defines parameters for GetPaymentsPitiOwn.
+type GetPaymentsPitiOwnParams struct {
+	// XBusinessId Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat.
+	XBusinessId BusinessId `json:"X-Business-Id"`
+}
+
+// PostPaymentsPitiOwnParams defines parameters for PostPaymentsPitiOwn.
+type PostPaymentsPitiOwnParams struct {
+	// XBusinessId Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat.
+	XBusinessId BusinessId `json:"X-Business-Id"`
+}
+
+// PutPaymentsPitiOwnKeysJSONBody defines parameters for PutPaymentsPitiOwnKeys.
+type PutPaymentsPitiOwnKeysJSONBody struct {
+	ApiKey        *string `json:"api_key,omitempty"`
+	WebhookSecret *string `json:"webhook_secret,omitempty"`
+}
+
+// PutPaymentsPitiOwnKeysParams defines parameters for PutPaymentsPitiOwnKeys.
+type PutPaymentsPitiOwnKeysParams struct {
+	// XBusinessId Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat.
+	XBusinessId BusinessId `json:"X-Business-Id"`
+}
+
+// PostPaymentsPitiOwnTestParams defines parameters for PostPaymentsPitiOwnTest.
+type PostPaymentsPitiOwnTestParams struct {
+	// XBusinessId Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat.
+	XBusinessId BusinessId `json:"X-Business-Id"`
+}
+
+// GetPaymentsProviderRefundsParams defines parameters for GetPaymentsProviderRefunds.
+type GetPaymentsProviderRefundsParams struct {
+	Status *GetPaymentsProviderRefundsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// XBusinessId Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat.
+	XBusinessId BusinessId `json:"X-Business-Id"`
+}
+
+// GetPaymentsProviderRefundsParamsStatus defines parameters for GetPaymentsProviderRefunds.
+type GetPaymentsProviderRefundsParamsStatus string
+
+// PostPaymentsProviderRefundsIdRetryParams defines parameters for PostPaymentsProviderRefundsIdRetry.
+type PostPaymentsProviderRefundsIdRetryParams struct {
+	// XBusinessId Usaha aktif untuk permintaan admin web. Diabaikan untuk perangkat.
+	XBusinessId BusinessId `json:"X-Business-Id"`
+}
+
 // GetPaymentsReconciliationParams defines parameters for GetPaymentsReconciliation.
 type GetPaymentsReconciliationParams struct {
 	ProviderCode *string                                `form:"provider_code,omitempty" json:"provider_code,omitempty"`
@@ -14384,6 +14877,9 @@ type PostWebhooksMarketplaceProviderJSONBody map[string]interface{}
 // PostWebhooksOnlineOrdersProviderJSONBody defines parameters for PostWebhooksOnlineOrdersProvider.
 type PostWebhooksOnlineOrdersProviderJSONBody map[string]interface{}
 
+// PostWebhooksPaymentsPitiAccountIdJSONBody defines parameters for PostWebhooksPaymentsPitiAccountId.
+type PostWebhooksPaymentsPitiAccountIdJSONBody map[string]interface{}
+
 // PostWebhooksPaymentsProviderJSONBody defines parameters for PostWebhooksPaymentsProvider.
 type PostWebhooksPaymentsProviderJSONBody map[string]interface{}
 
@@ -14732,6 +15228,24 @@ type PostPaymentsOrphansIntentIdLinkJSONRequestBody PostPaymentsOrphansIntentIdL
 // PostPaymentsOrphansIntentIdRefundedOutsideJSONRequestBody defines body for PostPaymentsOrphansIntentIdRefundedOutside for application/json ContentType.
 type PostPaymentsOrphansIntentIdRefundedOutsideJSONRequestBody PostPaymentsOrphansIntentIdRefundedOutsideJSONBody
 
+// PostPaymentsPitiMerchantJSONRequestBody defines body for PostPaymentsPitiMerchant for application/json ContentType.
+type PostPaymentsPitiMerchantJSONRequestBody = PitiMerchantCreate
+
+// PostPaymentsPitiMerchantAgreementLinkJSONRequestBody defines body for PostPaymentsPitiMerchantAgreementLink for application/json ContentType.
+type PostPaymentsPitiMerchantAgreementLinkJSONRequestBody PostPaymentsPitiMerchantAgreementLinkJSONBody
+
+// PostPaymentsPitiMerchantDocumentsMultipartRequestBody defines body for PostPaymentsPitiMerchantDocuments for multipart/form-data ContentType.
+type PostPaymentsPitiMerchantDocumentsMultipartRequestBody PostPaymentsPitiMerchantDocumentsMultipartBody
+
+// PutPaymentsPitiMerchantPayoutAccountJSONRequestBody defines body for PutPaymentsPitiMerchantPayoutAccount for application/json ContentType.
+type PutPaymentsPitiMerchantPayoutAccountJSONRequestBody PutPaymentsPitiMerchantPayoutAccountJSONBody
+
+// PatchPaymentsPitiMerchantVerificationJSONRequestBody defines body for PatchPaymentsPitiMerchantVerification for application/json ContentType.
+type PatchPaymentsPitiMerchantVerificationJSONRequestBody = PitiVerificationInput
+
+// PutPaymentsPitiOwnKeysJSONRequestBody defines body for PutPaymentsPitiOwnKeys for application/json ContentType.
+type PutPaymentsPitiOwnKeysJSONRequestBody PutPaymentsPitiOwnKeysJSONBody
+
 // PostPaymentsReconciliationNotesJSONRequestBody defines body for PostPaymentsReconciliationNotes for application/json ContentType.
 type PostPaymentsReconciliationNotesJSONRequestBody = PaymentReconciliationNoteCreate
 
@@ -14965,6 +15479,9 @@ type PostWebhooksMarketplaceProviderJSONRequestBody PostWebhooksMarketplaceProvi
 
 // PostWebhooksOnlineOrdersProviderJSONRequestBody defines body for PostWebhooksOnlineOrdersProvider for application/json ContentType.
 type PostWebhooksOnlineOrdersProviderJSONRequestBody PostWebhooksOnlineOrdersProviderJSONBody
+
+// PostWebhooksPaymentsPitiAccountIdJSONRequestBody defines body for PostWebhooksPaymentsPitiAccountId for application/json ContentType.
+type PostWebhooksPaymentsPitiAccountIdJSONRequestBody PostWebhooksPaymentsPitiAccountIdJSONBody
 
 // PostWebhooksPaymentsProviderJSONRequestBody defines body for PostWebhooksPaymentsProvider for application/json ContentType.
 type PostWebhooksPaymentsProviderJSONRequestBody PostWebhooksPaymentsProviderJSONBody
@@ -15706,6 +16223,9 @@ type ServerInterface interface {
 	// Batalkan tagihan yang belum dibayar
 	// (POST /payment-intents/{intent_id}/cancel)
 	PostPaymentIntentsIntentIdCancel(w http.ResponseWriter, r *http.Request, intentId openapi_types.UUID)
+	// Perbarui kode QR tagihan yang belum dibayar (CORE-38)
+	// (POST /payment-intents/{intent_id}/renew-qr)
+	PostPaymentIntentsIntentIdRenewQr(w http.ResponseWriter, r *http.Request, intentId openapi_types.UUID)
 	// Tabel MDR yang diisi pemilik (PAR-23)
 	// (GET /payment-mdr)
 	GetPaymentMdr(w http.ResponseWriter, r *http.Request, params GetPaymentMdrParams)
@@ -15745,6 +16265,54 @@ type ServerInterface interface {
 	// Tandai pembayaran yatim sudah dikembalikan di luar aplikasi
 	// (POST /payments/orphans/{intent_id}/refunded-outside)
 	PostPaymentsOrphansIntentIdRefundedOutside(w http.ResponseWriter, r *http.Request, intentId openapi_types.UUID, params PostPaymentsOrphansIntentIdRefundedOutsideParams)
+	// Status pendaftaran usaha sebagai sub-merchant Piti (CORE-38)
+	// (GET /payments/piti/merchant)
+	GetPaymentsPitiMerchant(w http.ResponseWriter, r *http.Request, params GetPaymentsPitiMerchantParams)
+	// Daftarkan usaha sebagai sub-merchant Piti (CORE-38)
+	// (POST /payments/piti/merchant)
+	PostPaymentsPitiMerchant(w http.ResponseWriter, r *http.Request, params PostPaymentsPitiMerchantParams)
+	// Minta tautan tanda tangan perjanjian (PKS) Piti (CORE-38)
+	// (POST /payments/piti/merchant/agreement-link)
+	PostPaymentsPitiMerchantAgreementLink(w http.ResponseWriter, r *http.Request, params PostPaymentsPitiMerchantAgreementLinkParams)
+	// Unggah berkas verifikasi ke Piti (CORE-38)
+	// (POST /payments/piti/merchant/documents)
+	PostPaymentsPitiMerchantDocuments(w http.ResponseWriter, r *http.Request, params PostPaymentsPitiMerchantDocumentsParams)
+	// Setel rekening pencairan sub-merchant (CORE-38)
+	// (PUT /payments/piti/merchant/payout-account)
+	PutPaymentsPitiMerchantPayoutAccount(w http.ResponseWriter, r *http.Request, params PutPaymentsPitiMerchantPayoutAccountParams)
+	// Segarkan status sub-merchant dari Piti (CORE-38)
+	// (POST /payments/piti/merchant/refresh)
+	PostPaymentsPitiMerchantRefresh(w http.ResponseWriter, r *http.Request, params PostPaymentsPitiMerchantRefreshParams)
+	// Kirim verifikasi ke tim Piti (CORE-38)
+	// (POST /payments/piti/merchant/submit)
+	PostPaymentsPitiMerchantSubmit(w http.ResponseWriter, r *http.Request, params PostPaymentsPitiMerchantSubmitParams)
+	// Data verifikasi sub-merchant di Piti (CORE-38)
+	// (GET /payments/piti/merchant/verification)
+	GetPaymentsPitiMerchantVerification(w http.ResponseWriter, r *http.Request, params GetPaymentsPitiMerchantVerificationParams)
+	// Isi data verifikasi sub-merchant (CORE-38)
+	// (PATCH /payments/piti/merchant/verification)
+	PatchPaymentsPitiMerchantVerification(w http.ResponseWriter, r *http.Request, params PatchPaymentsPitiMerchantVerificationParams)
+	// Hapus kunci Piti milik sendiri (CORE-38)
+	// (DELETE /payments/piti/own)
+	DeletePaymentsPitiOwn(w http.ResponseWriter, r *http.Request, params DeletePaymentsPitiOwnParams)
+	// Akun Piti milik sendiri (modul payments.piti_own, CORE-38)
+	// (GET /payments/piti/own)
+	GetPaymentsPitiOwn(w http.ResponseWriter, r *http.Request, params GetPaymentsPitiOwnParams)
+	// Siapkan akun Piti milik sendiri dan alamat webhooknya (CORE-38)
+	// (POST /payments/piti/own)
+	PostPaymentsPitiOwn(w http.ResponseWriter, r *http.Request, params PostPaymentsPitiOwnParams)
+	// Simpan kunci Piti milik sendiri (CORE-38)
+	// (PUT /payments/piti/own/keys)
+	PutPaymentsPitiOwnKeys(w http.ResponseWriter, r *http.Request, params PutPaymentsPitiOwnKeysParams)
+	// Uji koneksi kunci Piti milik sendiri (CORE-38)
+	// (POST /payments/piti/own/test)
+	PostPaymentsPitiOwnTest(w http.ResponseWriter, r *http.Request, params PostPaymentsPitiOwnTestParams)
+	// Refund ke penyedia untuk bagian QRIS sebuah refund (CORE-38)
+	// (GET /payments/provider-refunds)
+	GetPaymentsProviderRefunds(w http.ResponseWriter, r *http.Request, params GetPaymentsProviderRefundsParams)
+	// Minta ulang refund ke penyedia yang butuh perhatian (CORE-38)
+	// (POST /payments/provider-refunds/{id}/retry)
+	PostPaymentsProviderRefundsIdRetry(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params PostPaymentsProviderRefundsIdRetryParams)
 	// Rekonsiliasi pembayaran penyedia dengan data pencairan (PKG-03)
 	// (GET /payments/reconciliation)
 	GetPaymentsReconciliation(w http.ResponseWriter, r *http.Request, params GetPaymentsReconciliationParams)
@@ -16366,6 +16934,9 @@ type ServerInterface interface {
 	// Pesanan masuk dari penyedia (MOD-06)
 	// (POST /webhooks/online-orders/{provider})
 	PostWebhooksOnlineOrdersProvider(w http.ResponseWriter, r *http.Request, provider string)
+	// Notifikasi Piti milik sendiri (CORE-38)
+	// (POST /webhooks/payments/piti/{account_id})
+	PostWebhooksPaymentsPitiAccountId(w http.ResponseWriter, r *http.Request, accountId openapi_types.UUID)
 	// Notifikasi penyedia pembayaran
 	// (POST /webhooks/payments/{provider})
 	PostWebhooksPaymentsProvider(w http.ResponseWriter, r *http.Request, provider string)
@@ -30789,6 +31360,37 @@ func (siw *ServerInterfaceWrapper) PostPaymentIntentsIntentIdCancel(w http.Respo
 	handler.ServeHTTP(w, r)
 }
 
+// PostPaymentIntentsIntentIdRenewQr operation middleware
+func (siw *ServerInterfaceWrapper) PostPaymentIntentsIntentIdRenewQr(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "intent_id" -------------
+	var intentId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "intent_id", r.PathValue("intent_id"), &intentId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "intent_id", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostPaymentIntentsIntentIdRenewQr(w, r, intentId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetPaymentMdr operation middleware
 func (siw *ServerInterfaceWrapper) GetPaymentMdr(w http.ResponseWriter, r *http.Request) {
 
@@ -31524,6 +32126,855 @@ func (siw *ServerInterfaceWrapper) PostPaymentsOrphansIntentIdRefundedOutside(w 
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.PostPaymentsOrphansIntentIdRefundedOutside(w, r, intentId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetPaymentsPitiMerchant operation middleware
+func (siw *ServerInterfaceWrapper) GetPaymentsPitiMerchant(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SessionScopes, []string{})
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetPaymentsPitiMerchantParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Business-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Business-Id")]; found {
+		var XBusinessId BusinessId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Business-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Business-Id", valueList[0], &XBusinessId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Business-Id", Err: err})
+			return
+		}
+
+		params.XBusinessId = XBusinessId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Business-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Business-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPaymentsPitiMerchant(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostPaymentsPitiMerchant operation middleware
+func (siw *ServerInterfaceWrapper) PostPaymentsPitiMerchant(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SessionScopes, []string{})
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PostPaymentsPitiMerchantParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Business-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Business-Id")]; found {
+		var XBusinessId BusinessId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Business-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Business-Id", valueList[0], &XBusinessId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Business-Id", Err: err})
+			return
+		}
+
+		params.XBusinessId = XBusinessId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Business-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Business-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostPaymentsPitiMerchant(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostPaymentsPitiMerchantAgreementLink operation middleware
+func (siw *ServerInterfaceWrapper) PostPaymentsPitiMerchantAgreementLink(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SessionScopes, []string{})
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PostPaymentsPitiMerchantAgreementLinkParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Business-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Business-Id")]; found {
+		var XBusinessId BusinessId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Business-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Business-Id", valueList[0], &XBusinessId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Business-Id", Err: err})
+			return
+		}
+
+		params.XBusinessId = XBusinessId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Business-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Business-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostPaymentsPitiMerchantAgreementLink(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostPaymentsPitiMerchantDocuments operation middleware
+func (siw *ServerInterfaceWrapper) PostPaymentsPitiMerchantDocuments(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SessionScopes, []string{})
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PostPaymentsPitiMerchantDocumentsParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Business-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Business-Id")]; found {
+		var XBusinessId BusinessId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Business-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Business-Id", valueList[0], &XBusinessId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Business-Id", Err: err})
+			return
+		}
+
+		params.XBusinessId = XBusinessId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Business-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Business-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostPaymentsPitiMerchantDocuments(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PutPaymentsPitiMerchantPayoutAccount operation middleware
+func (siw *ServerInterfaceWrapper) PutPaymentsPitiMerchantPayoutAccount(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SessionScopes, []string{})
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PutPaymentsPitiMerchantPayoutAccountParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Business-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Business-Id")]; found {
+		var XBusinessId BusinessId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Business-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Business-Id", valueList[0], &XBusinessId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Business-Id", Err: err})
+			return
+		}
+
+		params.XBusinessId = XBusinessId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Business-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Business-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PutPaymentsPitiMerchantPayoutAccount(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostPaymentsPitiMerchantRefresh operation middleware
+func (siw *ServerInterfaceWrapper) PostPaymentsPitiMerchantRefresh(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SessionScopes, []string{})
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PostPaymentsPitiMerchantRefreshParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Business-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Business-Id")]; found {
+		var XBusinessId BusinessId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Business-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Business-Id", valueList[0], &XBusinessId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Business-Id", Err: err})
+			return
+		}
+
+		params.XBusinessId = XBusinessId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Business-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Business-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostPaymentsPitiMerchantRefresh(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostPaymentsPitiMerchantSubmit operation middleware
+func (siw *ServerInterfaceWrapper) PostPaymentsPitiMerchantSubmit(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SessionScopes, []string{})
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PostPaymentsPitiMerchantSubmitParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Business-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Business-Id")]; found {
+		var XBusinessId BusinessId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Business-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Business-Id", valueList[0], &XBusinessId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Business-Id", Err: err})
+			return
+		}
+
+		params.XBusinessId = XBusinessId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Business-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Business-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostPaymentsPitiMerchantSubmit(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetPaymentsPitiMerchantVerification operation middleware
+func (siw *ServerInterfaceWrapper) GetPaymentsPitiMerchantVerification(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SessionScopes, []string{})
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetPaymentsPitiMerchantVerificationParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Business-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Business-Id")]; found {
+		var XBusinessId BusinessId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Business-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Business-Id", valueList[0], &XBusinessId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Business-Id", Err: err})
+			return
+		}
+
+		params.XBusinessId = XBusinessId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Business-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Business-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPaymentsPitiMerchantVerification(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PatchPaymentsPitiMerchantVerification operation middleware
+func (siw *ServerInterfaceWrapper) PatchPaymentsPitiMerchantVerification(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SessionScopes, []string{})
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PatchPaymentsPitiMerchantVerificationParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Business-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Business-Id")]; found {
+		var XBusinessId BusinessId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Business-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Business-Id", valueList[0], &XBusinessId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Business-Id", Err: err})
+			return
+		}
+
+		params.XBusinessId = XBusinessId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Business-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Business-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PatchPaymentsPitiMerchantVerification(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeletePaymentsPitiOwn operation middleware
+func (siw *ServerInterfaceWrapper) DeletePaymentsPitiOwn(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SessionScopes, []string{})
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeletePaymentsPitiOwnParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Business-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Business-Id")]; found {
+		var XBusinessId BusinessId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Business-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Business-Id", valueList[0], &XBusinessId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Business-Id", Err: err})
+			return
+		}
+
+		params.XBusinessId = XBusinessId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Business-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Business-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeletePaymentsPitiOwn(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetPaymentsPitiOwn operation middleware
+func (siw *ServerInterfaceWrapper) GetPaymentsPitiOwn(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SessionScopes, []string{})
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetPaymentsPitiOwnParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Business-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Business-Id")]; found {
+		var XBusinessId BusinessId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Business-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Business-Id", valueList[0], &XBusinessId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Business-Id", Err: err})
+			return
+		}
+
+		params.XBusinessId = XBusinessId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Business-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Business-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPaymentsPitiOwn(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostPaymentsPitiOwn operation middleware
+func (siw *ServerInterfaceWrapper) PostPaymentsPitiOwn(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SessionScopes, []string{})
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PostPaymentsPitiOwnParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Business-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Business-Id")]; found {
+		var XBusinessId BusinessId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Business-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Business-Id", valueList[0], &XBusinessId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Business-Id", Err: err})
+			return
+		}
+
+		params.XBusinessId = XBusinessId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Business-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Business-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostPaymentsPitiOwn(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PutPaymentsPitiOwnKeys operation middleware
+func (siw *ServerInterfaceWrapper) PutPaymentsPitiOwnKeys(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SessionScopes, []string{})
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PutPaymentsPitiOwnKeysParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Business-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Business-Id")]; found {
+		var XBusinessId BusinessId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Business-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Business-Id", valueList[0], &XBusinessId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Business-Id", Err: err})
+			return
+		}
+
+		params.XBusinessId = XBusinessId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Business-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Business-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PutPaymentsPitiOwnKeys(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostPaymentsPitiOwnTest operation middleware
+func (siw *ServerInterfaceWrapper) PostPaymentsPitiOwnTest(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SessionScopes, []string{})
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PostPaymentsPitiOwnTestParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Business-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Business-Id")]; found {
+		var XBusinessId BusinessId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Business-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Business-Id", valueList[0], &XBusinessId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Business-Id", Err: err})
+			return
+		}
+
+		params.XBusinessId = XBusinessId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Business-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Business-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostPaymentsPitiOwnTest(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetPaymentsProviderRefunds operation middleware
+func (siw *ServerInterfaceWrapper) GetPaymentsProviderRefunds(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SessionScopes, []string{})
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetPaymentsProviderRefundsParams
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameter("form", true, false, "status", r.URL.Query(), &params.Status)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "status", Err: err})
+		return
+	}
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Business-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Business-Id")]; found {
+		var XBusinessId BusinessId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Business-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Business-Id", valueList[0], &XBusinessId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Business-Id", Err: err})
+			return
+		}
+
+		params.XBusinessId = XBusinessId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Business-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Business-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPaymentsProviderRefunds(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostPaymentsProviderRefundsIdRetry operation middleware
+func (siw *ServerInterfaceWrapper) PostPaymentsProviderRefundsIdRetry(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "id" -------------
+	var id openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, SessionScopes, []string{})
+
+	ctx = context.WithValue(ctx, DeviceScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params PostPaymentsProviderRefundsIdRetryParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-Business-Id" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-Business-Id")]; found {
+		var XBusinessId BusinessId
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-Business-Id", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-Business-Id", valueList[0], &XBusinessId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-Business-Id", Err: err})
+			return
+		}
+
+		params.XBusinessId = XBusinessId
+
+	} else {
+		err := fmt.Errorf("Header parameter X-Business-Id is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-Business-Id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostPaymentsProviderRefundsIdRetry(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -45031,6 +46482,31 @@ func (siw *ServerInterfaceWrapper) PostWebhooksOnlineOrdersProvider(w http.Respo
 	handler.ServeHTTP(w, r)
 }
 
+// PostWebhooksPaymentsPitiAccountId operation middleware
+func (siw *ServerInterfaceWrapper) PostWebhooksPaymentsPitiAccountId(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "account_id" -------------
+	var accountId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "account_id", r.PathValue("account_id"), &accountId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "account_id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostWebhooksPaymentsPitiAccountId(w, r, accountId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // PostWebhooksPaymentsProvider operation middleware
 func (siw *ServerInterfaceWrapper) PostWebhooksPaymentsProvider(w http.ResponseWriter, r *http.Request) {
 
@@ -45445,6 +46921,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc("POST "+options.BaseURL+"/payment-intents", wrapper.PostPaymentIntents)
 	m.HandleFunc("GET "+options.BaseURL+"/payment-intents/{intent_id}", wrapper.GetPaymentIntentsIntentId)
 	m.HandleFunc("POST "+options.BaseURL+"/payment-intents/{intent_id}/cancel", wrapper.PostPaymentIntentsIntentIdCancel)
+	m.HandleFunc("POST "+options.BaseURL+"/payment-intents/{intent_id}/renew-qr", wrapper.PostPaymentIntentsIntentIdRenewQr)
 	m.HandleFunc("GET "+options.BaseURL+"/payment-mdr", wrapper.GetPaymentMdr)
 	m.HandleFunc("POST "+options.BaseURL+"/payment-mdr", wrapper.PostPaymentMdr)
 	m.HandleFunc("GET "+options.BaseURL+"/payment-methods", wrapper.GetPaymentMethods)
@@ -45458,6 +46935,22 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc("GET "+options.BaseURL+"/payments/orphans", wrapper.GetPaymentsOrphans)
 	m.HandleFunc("POST "+options.BaseURL+"/payments/orphans/{intent_id}/link", wrapper.PostPaymentsOrphansIntentIdLink)
 	m.HandleFunc("POST "+options.BaseURL+"/payments/orphans/{intent_id}/refunded-outside", wrapper.PostPaymentsOrphansIntentIdRefundedOutside)
+	m.HandleFunc("GET "+options.BaseURL+"/payments/piti/merchant", wrapper.GetPaymentsPitiMerchant)
+	m.HandleFunc("POST "+options.BaseURL+"/payments/piti/merchant", wrapper.PostPaymentsPitiMerchant)
+	m.HandleFunc("POST "+options.BaseURL+"/payments/piti/merchant/agreement-link", wrapper.PostPaymentsPitiMerchantAgreementLink)
+	m.HandleFunc("POST "+options.BaseURL+"/payments/piti/merchant/documents", wrapper.PostPaymentsPitiMerchantDocuments)
+	m.HandleFunc("PUT "+options.BaseURL+"/payments/piti/merchant/payout-account", wrapper.PutPaymentsPitiMerchantPayoutAccount)
+	m.HandleFunc("POST "+options.BaseURL+"/payments/piti/merchant/refresh", wrapper.PostPaymentsPitiMerchantRefresh)
+	m.HandleFunc("POST "+options.BaseURL+"/payments/piti/merchant/submit", wrapper.PostPaymentsPitiMerchantSubmit)
+	m.HandleFunc("GET "+options.BaseURL+"/payments/piti/merchant/verification", wrapper.GetPaymentsPitiMerchantVerification)
+	m.HandleFunc("PATCH "+options.BaseURL+"/payments/piti/merchant/verification", wrapper.PatchPaymentsPitiMerchantVerification)
+	m.HandleFunc("DELETE "+options.BaseURL+"/payments/piti/own", wrapper.DeletePaymentsPitiOwn)
+	m.HandleFunc("GET "+options.BaseURL+"/payments/piti/own", wrapper.GetPaymentsPitiOwn)
+	m.HandleFunc("POST "+options.BaseURL+"/payments/piti/own", wrapper.PostPaymentsPitiOwn)
+	m.HandleFunc("PUT "+options.BaseURL+"/payments/piti/own/keys", wrapper.PutPaymentsPitiOwnKeys)
+	m.HandleFunc("POST "+options.BaseURL+"/payments/piti/own/test", wrapper.PostPaymentsPitiOwnTest)
+	m.HandleFunc("GET "+options.BaseURL+"/payments/provider-refunds", wrapper.GetPaymentsProviderRefunds)
+	m.HandleFunc("POST "+options.BaseURL+"/payments/provider-refunds/{id}/retry", wrapper.PostPaymentsProviderRefundsIdRetry)
 	m.HandleFunc("GET "+options.BaseURL+"/payments/reconciliation", wrapper.GetPaymentsReconciliation)
 	m.HandleFunc("GET "+options.BaseURL+"/payments/reconciliation/export", wrapper.GetPaymentsReconciliationExport)
 	m.HandleFunc("POST "+options.BaseURL+"/payments/reconciliation/notes", wrapper.PostPaymentsReconciliationNotes)
@@ -45665,6 +47158,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc("POST "+options.BaseURL+"/webhooks/broadcast/{provider}", wrapper.PostWebhooksBroadcastProvider)
 	m.HandleFunc("POST "+options.BaseURL+"/webhooks/marketplace/{provider}", wrapper.PostWebhooksMarketplaceProvider)
 	m.HandleFunc("POST "+options.BaseURL+"/webhooks/online-orders/{provider}", wrapper.PostWebhooksOnlineOrdersProvider)
+	m.HandleFunc("POST "+options.BaseURL+"/webhooks/payments/piti/{account_id}", wrapper.PostWebhooksPaymentsPitiAccountId)
 	m.HandleFunc("POST "+options.BaseURL+"/webhooks/payments/{provider}", wrapper.PostWebhooksPaymentsProvider)
 	m.HandleFunc("POST "+options.BaseURL+"/webhooks/shipping/{provider}", wrapper.PostWebhooksShippingProvider)
 

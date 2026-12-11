@@ -59,7 +59,7 @@ Kejadian adalah catatan bahwa sesuatu **telah** terjadi. Nama memakai bentuk lam
 | `payment_intent.captured` | Penyedia QRIS menangkap uang tagihan (webhook) | intent_id, bill_id, nominal tagihan, `captured_amount`, metode, penyedia | `fnb.qr_order` dan `sales.storefront` (pesanan lunas sampai ke kasir tanpa polling) |
 | `payment_intent.closed` | Tagihan QRIS berakhir tanpa uang (kedaluwarsa, gagal, dibatalkan) | intent_id, bill_id, status, nominal | `fnb.qr_order` dan `sales.storefront` (mengakhiri permintaan/pesanan yang menunggu) |
 | `payment_intent.status_changed` | Status tagihan QRIS berubah | status | Stream ke perangkat pembuat |
-| `refund.created` | Refund dicatat | total, metode, alasan, penyetuju | Laporan, stok, audit |
+| `refund.created` | Refund dicatat | total, metode, alasan, penyetuju | Laporan, stok, audit, pembayaran (refund ke penyedia, CORE-38) |
 | `receivable.created` | Kasbon dibuat | pelanggan, nominal, jatuh tempo | Ringkasan HP |
 | `receivable.payment_received` | Pelunasan kasbon (kasir atau admin) | id pembayaran, metode, nominal, terbayar, status | Laporan |
 | `receivable.written_off` | Kasbon dihapusbukukan pemilik | sisa yang dihapusbukukan | Audit |

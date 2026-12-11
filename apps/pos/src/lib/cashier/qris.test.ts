@@ -41,6 +41,20 @@ class FakeApi implements IntentApi {
     if (this.getOffline) return { ok: false, reason: "offline" };
     return { ok: true, intent: intent({ status: this.status, captured_amount: this.capturedAmount }) };
   }
+  renews = 0;
+  renewAnswer: IntentResult | null = null;
+  async renew(): Promise<IntentResult> {
+    this.renews++;
+    return (
+      this.renewAnswer ?? {
+        ok: true,
+        intent: intent({
+          qr_payload: "renewed-qr",
+          qr_expires_at: new Date(T0 + 7 * 60_000 + this.renews * 120_000).toISOString(),
+        }),
+      }
+    );
+  }
   async cancel(id: string): Promise<IntentResult> {
     this.cancels.push(id);
     return {
@@ -202,5 +216,73 @@ describe("QrisFlow", () => {
     await flow.start({ method_code: "qris", amount: 1.5 }, () => {});
     expect(api.created).toEqual([]);
     expect(flow.state.step).toBe("failed");
+  });
+
+  test("the countdown follows qr_expires_at, the sale window stays on expires_at", async () => {
+    const api = new FakeApi();
+    api.createAnswer = { ok: true, intent: intent({ qr_expires_at: new Date(T0 + 120_000).toISOString() }) };
+    const { flow, advance } = setup(api);
+    await flow.start({ method_code: "qris", amount: 50_000 }, () => {});
+    expect(flow.state).toMatchObject({ secondsLeft: 900, qrSecondsLeft: 120, qrExpired: false });
+    await advance(121_000);
+    expect(flow.state).toMatchObject({
+      step: "pending",
+      secondsLeft: 779,
+      qrSecondsLeft: 0,
+      qrExpired: true,
+    });
+  });
+
+  test("without qr_expires_at the QR counts down with the bill and is never 'expired' early", async () => {
+    const { flow } = setup();
+    await flow.start({ method_code: "qris", amount: 50_000 }, () => {});
+    expect(flow.state).toMatchObject({ secondsLeft: 900, qrSecondsLeft: 900, qrExpired: false });
+  });
+
+  test("renew swaps in the new QR and expiry on the same bill, then the payment is still taken", async () => {
+    const api = new FakeApi();
+    api.createAnswer = { ok: true, intent: intent({ qr_expires_at: new Date(T0 + 120_000).toISOString() }) };
+    const { flow, advance } = setup(api);
+    const got: QrisCaptured[] = [];
+    await flow.start({ method_code: "qris", amount: 50_000 }, (c) => got.push(c));
+    await advance(121_000);
+    await flow.renew();
+    expect(api.renews).toBe(1);
+    const s = flow.state;
+    expect(s.step === "pending" && s.intent.qr_payload).toBe("renewed-qr");
+    expect(s).toMatchObject({ qrExpired: false, renew: "idle", secondsLeft: 779 });
+    api.status = "captured";
+    api.capturedAmount = 50_000;
+    await advance(3_000);
+    expect(got).toEqual([{ intent_id: "i-1", amount: 50_000 }]);
+  });
+
+  test("a renew that gets no answer keeps the button and says it failed", async () => {
+    const api = new FakeApi();
+    api.createAnswer = { ok: true, intent: intent({ qr_expires_at: new Date(T0 + 60_000).toISOString() }) };
+    api.renewAnswer = { ok: false, reason: "offline" };
+    const { flow, advance } = setup(api);
+    await flow.start({ method_code: "qris", amount: 50_000 }, () => {});
+    await advance(61_000);
+    await flow.renew();
+    expect(flow.state).toMatchObject({ step: "pending", qrExpired: true, renew: "failed" });
+  });
+
+  test("a renew answered with a paid bill settles it", async () => {
+    const api = new FakeApi();
+    api.createAnswer = { ok: true, intent: intent({ qr_expires_at: new Date(T0 + 60_000).toISOString() }) };
+    api.renewAnswer = { ok: true, intent: intent({ status: "captured", captured_amount: 50_000 }) };
+    const { flow, advance } = setup(api);
+    const got: QrisCaptured[] = [];
+    await flow.start({ method_code: "qris", amount: 50_000 }, (c) => got.push(c));
+    await advance(61_000);
+    await flow.renew();
+    expect(got).toEqual([{ intent_id: "i-1", amount: 50_000 }]);
+  });
+
+  test("renew does nothing when no bill waits", async () => {
+    const { api, flow } = setup();
+    await flow.renew();
+    expect(api.renews).toBe(0);
   });
 });

@@ -148,7 +148,17 @@ Nama aksi berikut tampak seperti kode izin tetapi hanya nama entri log audit (CO
 | `stock.balance_mismatch` | Pemeriksaan harian (ADR-0008) menemukan `stock_balances` yang tidak sama dengan jumlah gerakan; tanpa pelaku |
 | `payment.orphan_linked` | Pembayaran QRIS yatim ditautkan ke pesanan (`POST /v1/payments/orphans/{intent_id}/link`, izin `settings.manage`, US-064); data `order_id`, `payment_id`, `amount`, `reason`, `note` |
 | `payment.orphan_refunded_outside` | Pembayaran QRIS yatim ditandai sudah dikembalikan di luar aplikasi (US-064); data `amount`, `reason`, `note` |
-| `payment.route_changed` | Rute penyedia QRIS satu metode diubah (`PUT /v1/payments/routes/{method_code}`, izin `settings.manage`, PKG-03); data `method_code`, `primary`, `fallback`, `fallback_on` |
+| `payment.route_changed` | Rute penyedia QRIS satu metode diubah (`PUT /v1/payments/routes/{method_code}`, izin `settings.manage`, PKG-03); data `method_code`, `primary`, `fallback`, `fallback_on`; juga ditulis saat kunci Piti milik sendiri dihapus dan rutenya direset (`reason` `keys_removed`) |
+| `payment.piti_merchant_created` | Usaha didaftarkan sebagai sub-merchant Piti (`POST /v1/payments/piti/merchant`, `settings.manage`, CORE-38); data `merchant_ref`, `kind` |
+| `payment.piti_merchant_updated` | Data verifikasi, dokumen, atau rekening pencairan sub-merchant diubah; data hanya nama kolom atau jenis dokumen, tanpa isinya |
+| `payment.piti_merchant_submitted` | Verifikasi sub-merchant dikirim ke Piti untuk ditinjau |
+| `payment.piti_agreement_requested` | Tautan tanda tangan perjanjian diminta; data tanpa email |
+| `payment.piti_keys_saved` | Kunci Piti milik sendiri disimpan (`PUT /v1/payments/piti/own/keys`); data `mode`, `api_key_last4` |
+| `payment.piti_keys_removed` | Kunci Piti milik sendiri dihapus (`DELETE /v1/payments/piti/own`) |
+| `payment.provider_refund_attention` | Refund ke penyedia untuk bagian QRIS sebuah refund tidak bisa diselesaikan server (ditolak, gagal, atau menunggu terlalu lama) dan perlu pemilik (CORE-38); data `refund_id`, `intent_id`, `provider`, `amount`, `reason` |
+| `payment.provider_refund_retry` | Pemilik mengulang refund ke penyedia yang perlu perhatian (`POST /v1/payments/provider-refunds/{id}/retry`, `settings.manage`, CORE-38); data `refund_id`, `new_attempt`, `new_refund_id` |
+| `payment.piti_merchant_status_changed` | Status sub-merchant Piti berubah di sisi Piti (disetujui, ditolak, perjanjian ditandatangani, live, ditangguhkan), terbaca lewat notifikasi atau penyegaran berkala; data status baru dan sebelumnya |
+| `payment.piti_payout_account_changed` | Rekening pencairan sub-merchant diganti (`PUT /v1/payments/piti/merchant/payout-account`, butuh kata sandi yang baru dimasukkan); data `bank` dan `account_last4`, tanpa nomor lengkap |
 | `payment.settlement_imported` | Data pencairan penyedia diimpor atau ditarik (`POST /v1/payments/settlements/import` dan `.../pull`, izin `settings.manage`); data `provider_code`, `source`, `inserted`, `duplicates`, `conflicts` |
 | `payment.reconciliation_noted` | Catatan penyelesaian selisih rekonsiliasi (`POST /v1/payments/reconciliation/notes`, izin `settings.manage`); data `provider_code`, `provider_ref`, `status` |
 

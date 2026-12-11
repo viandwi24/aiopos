@@ -24,6 +24,7 @@ import (
 	"pos/api/internal/modules/loyalty"
 	"pos/api/internal/modules/marketplace"
 	"pos/api/internal/modules/onlineorders"
+	"pos/api/internal/modules/pitiown"
 	"pos/api/internal/modules/pricetypes"
 	"pos/api/internal/modules/purchasing"
 	"pos/api/internal/modules/recipes"
@@ -147,7 +148,11 @@ func registerModules(r *modules.Registry) error {
 	if err := r.Register(bundles.Module(stock.Bundles{})); err != nil {
 		return err
 	}
-	return r.Register(imei.Module())
+	if err := r.Register(imei.Module()); err != nil {
+		return err
+	}
+	// CORE-38: a switch only; the keys and the provider live in core/payments.
+	return r.Register(pitiown.Module())
 }
 
 // registerKitchenSync lets devices pull kitchen tickets and stations and push ticket status (MOD-02).

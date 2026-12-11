@@ -7,7 +7,7 @@ export const uuid = (n: number) => `0193a6f2-9100-7000-8000-${String(n).padStart
 export const API = "http://localhost:8080/v1";
 export const CORS = {
   "access-control-allow-origin": "*",
-  "access-control-allow-headers": "authorization, content-type",
+  "access-control-allow-headers": "authorization, content-type, idempotency-key",
   "access-control-allow-methods": "GET, POST, OPTIONS",
   "access-control-expose-headers": "Retry-After",
 };
@@ -138,7 +138,29 @@ interface Pushed {
   mutations: Array<{ mutation_id: string; type: string; actor_id: string; payload: Record<string, unknown> }>;
 }
 
+/** A dynamic QRIS bill of the fake server (CORE-17, CORE-38): the QR dies `qrTtlMs` after it is made or renewed. */
+export interface FakeIntent {
+  id: string;
+  order_id: string;
+  method_code: string;
+  amount: number;
+  status: "pending" | "captured" | "expired" | "cancelled" | "failed";
+  qr_payload: string;
+  expires_at: string;
+  qr_expires_at: string | null;
+  captured_amount: number | null;
+}
+
 export interface Server {
+  /** QRIS bills by id, and how often each was asked for a new QR. */
+  intents: Map<string, FakeIntent>;
+  renews: number;
+  /** Creating a bill is refused with this problem (e.g. 422 `payment_account_not_ready`). */
+  createFail: { status: number; code: string } | null;
+  /** How long a made or renewed QR lives; `null` is a provider whose QR lives as long as the bill. */
+  qrTtlMs: number | null;
+  /** The customer pays: the bill is captured (a payment made with an older QR still counts). */
+  pay(id: string): void;
   pushed: Pushed[];
   /** The next pushes answer 503 (the server is down), this many times. */
   pushDown: number;
@@ -154,9 +176,20 @@ export interface Server {
 
 export async function fakeServer(
   page: Pick<Page, "route">,
-  options: { bootstrapStatus?: number; taxRateBp?: number | null } = {},
+  options: { bootstrapStatus?: number; taxRateBp?: number | null; qris?: boolean } = {},
 ): Promise<Server> {
   const server: Server = {
+    intents: new Map(),
+    renews: 0,
+    createFail: null,
+    qrTtlMs: null,
+    pay(id) {
+      const i = server.intents.get(id);
+      if (i) {
+        i.status = "captured";
+        i.captured_amount = i.amount;
+      }
+    },
     pushed: [],
     pushDown: 0,
     applied: new Set(),
@@ -176,7 +209,29 @@ export async function fakeServer(
       if (options.bootstrapStatus) return reply(route, options.bootstrapStatus, { title: "unauthorized" });
       server.bootstraps++;
       const settings = server.taxRateBp === null ? [] : [settingsChange(server.taxRateBp)];
-      return reply(route, 200, { entities: [...SNAPSHOT, ...settings], next_page_token: null, cursor: 4 });
+      const qris = options.qris
+        ? [
+            {
+              seq: 4,
+              entity: "payment_method",
+              entity_id: uuid(61),
+              op: "upsert",
+              data: { id: uuid(61), code: "cash", name: "Tunai", kind: "cash", sort: 0 },
+            },
+            {
+              seq: 4,
+              entity: "payment_method",
+              entity_id: uuid(60),
+              op: "upsert",
+              data: { id: uuid(60), code: "qris", name: "QRIS", kind: "qris", sort: 5 },
+            },
+          ]
+        : [];
+      return reply(route, 200, {
+        entities: [...SNAPSHOT, ...settings, ...qris],
+        next_page_token: null,
+        cursor: 4,
+      });
     }
     if (path.endsWith("/sync/pull")) {
       if (server.pull.status !== 200) return reply(route, server.pull.status, { title: "unauthorized" });
@@ -188,6 +243,40 @@ export async function fakeServer(
         has_more: false,
         server_time: new Date().toISOString(),
       });
+    }
+    if (path.includes("/payment-intents")) {
+      const qrAt = () =>
+        server.qrTtlMs === null ? null : new Date(Date.now() + server.qrTtlMs).toISOString();
+      if (req.method() === "POST" && path.endsWith("/payment-intents")) {
+        if (server.createFail)
+          return reply(route, server.createFail.status, { code: server.createFail.code, title: "x" });
+        const b = req.postDataJSON() as Omit<FakeIntent, "status">;
+        const made: FakeIntent = {
+          id: b.id,
+          order_id: b.order_id,
+          method_code: b.method_code,
+          amount: b.amount,
+          status: "pending",
+          qr_payload: `00020101021226QR${b.id.slice(-4)}${server.intents.size}`,
+          expires_at: new Date(Date.now() + 15 * 60_000).toISOString(),
+          qr_expires_at: qrAt(),
+          captured_amount: null,
+        };
+        server.intents.set(made.id, made);
+        return reply(route, 201, made);
+      }
+      const id = path.split("/payment-intents/")[1]?.split("/")[0] ?? "";
+      const found = server.intents.get(id);
+      if (!found) return reply(route, 404, { title: "not_found" });
+      if (path.endsWith("/renew-qr")) {
+        if (found.status !== "pending") return reply(route, 409, { code: "qr_not_renewable" });
+        server.renews++;
+        found.qr_payload = `${found.qr_payload.split("#")[0]}#${server.renews}`;
+        found.qr_expires_at = qrAt();
+        return reply(route, 200, found);
+      }
+      if (path.endsWith("/cancel") && found.status === "pending") found.status = "cancelled";
+      return reply(route, 200, found);
     }
     if (path.endsWith("/sync/push")) {
       const body = req.postDataJSON() as { mutations: Pushed["mutations"] };

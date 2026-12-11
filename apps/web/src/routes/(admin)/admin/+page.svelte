@@ -4,6 +4,7 @@
 // page knows no module by name). Every figure is read from the server; nothing is added up here.
 import { formatIDR } from "@pos/ui";
 import { Slot } from "@pos/ui/modules";
+import { Alert, AlertDescription } from "@pos/ui/ui/alert";
 import { Badge } from "@pos/ui/ui/badge";
 import { Button } from "@pos/ui/ui/button";
 import { Skeleton } from "@pos/ui/ui/skeleton";
@@ -25,6 +26,7 @@ import { HomeStore } from "#lib/home/home.svelte.js";
 import { deviceHealth, greeting, longDay, notSyncedText, type Trend, trend } from "#lib/home/summary.js";
 import { registry } from "#lib/modules.js";
 import SetupBanner from "#lib/onboarding/setup/ui/setup-banner.svelte";
+import { refundAttention } from "#lib/piti/attention.svelte.js";
 import { modulesStore } from "#lib/platform/instance.js";
 import { ReviewsApi } from "#lib/reviews/api.js";
 import { businessStore } from "#lib/shell/instance.js";
@@ -139,6 +141,14 @@ const trendClass = { up: "text-success-text", down: "text-destructive-text", fla
   </PageHeader>
 
   {#if manages}<SetupBanner />{/if}
+  {#if refundAttention.count > 0}
+    <Alert variant="destructive" data-testid="home-refund-attention">
+      <AlertDescription class="flex flex-wrap items-center justify-between gap-3">
+        {fill(messages.piti.refunds.homeAlert, { n: refundAttention.count })}
+        <Button size="sm" variant="outline" href="/admin/pembayaran/digital">{messages.piti.refunds.homeOpen}</Button>
+      </AlertDescription>
+    </Alert>
+  {/if}
 
   {#if notSynced}
     <div class="flex items-start gap-2.5 rounded-lg border border-brand-soft-border bg-brand-soft px-3.5 py-2.5 text-[14px] text-brand-soft-text" role="status">

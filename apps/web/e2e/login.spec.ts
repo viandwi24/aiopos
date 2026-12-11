@@ -61,14 +61,14 @@ test("a next address that leaves the site is ignored after sign-in", async ({ pa
   await fresh(page);
   await page.goto("/masuk?next=//evil.example/x");
   await fillAndSubmit(page, ACCOUNT.login, ACCOUNT.password);
-  await expect(page).toHaveURL(/\/admin\/produk$/);
+  await expect(page).toHaveURL(/\/admin$/);
 });
 
 test("a next address with a tab inside is read like the browser reads it and ignored", async ({ page }) => {
   await fresh(page);
   await page.goto("/masuk?next=%2F%09%2Fevil.example");
   await fillAndSubmit(page, ACCOUNT.login, ACCOUNT.password);
-  await expect(page).toHaveURL(/\/admin\/produk$/);
+  await expect(page).toHaveURL(/\/admin$/);
 });
 
 test("with two businesses the person switches and the page loads again for the new one", async ({ page }) => {
@@ -124,6 +124,6 @@ test("a next address that cannot be read at all goes to the first screen, not to
   await fresh(page);
   await page.goto("/masuk?next=%2F%2F");
   await fillAndSubmit(page, ACCOUNT.login, ACCOUNT.password);
-  await expect(page).toHaveURL(/\/admin\/produk$/);
+  await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByTestId("user-name")).toContainText(ACCOUNT.name);
 });

@@ -135,8 +135,7 @@ func (s *IntentService) Pull(ctx context.Context, businessID uuid.UUID, in api.S
 	if p == nil {
 		return api.ImportResult{}, api.ErrSettlementInvalid.WithDetail("Penyedia %q tidak terdaftar.", in.ProviderCode)
 	}
-	src, ok := p.(provider.SettlementSource)
-	if !ok {
+	if _, ok := p.(provider.SettlementSource); !ok {
 		return api.ImportResult{}, api.ErrPullUnsupported
 	}
 	if in.From.IsZero() || in.To.IsZero() || in.To.Before(in.From) || in.To.Sub(in.From) > 92*24*time.Hour {
@@ -146,10 +145,16 @@ func (s *IntentService) Pull(ctx context.Context, businessID uuid.UUID, in api.S
 	if err := s.run.ReadTx(ctx, businessID, func(ctx context.Context, tx pgx.Tx) error {
 		var err error
 		loc, err = businessLocation(ctx, store.New(tx), businessID)
+		if err != nil {
+			return err
+		}
+		// A provider that works through the business's account is pulled with that account (CORE-38).
+		p, err = s.bind(ctx, tx, businessID, in.ProviderCode)
 		return err
 	}); err != nil {
 		return api.ImportResult{}, err
 	}
+	src := p.(provider.SettlementSource)
 	from := time.Date(in.From.Year(), in.From.Month(), in.From.Day(), 0, 0, 0, 0, loc).UTC()
 	to := time.Date(in.To.Year(), in.To.Month(), in.To.Day()+1, 0, 0, 0, 0, loc).UTC()
 	lines, err := src.FetchSettlement(ctx, provider.SettlementRequest{BusinessID: businessID, From: from, To: to})

@@ -128,6 +128,10 @@ type Lookup struct {
 	// ShipmentRef: the shipment a signed courier notification names (storefront_shipments, policy
 	// storefront_shipment_lookup of 0056_storefront_shipping.sql). Shows that one row only.
 	ShipmentRef string
+	// PaymentAccountID: the payment provider account whose own-keys webhook arrived (payment_provider_accounts,
+	// policy payment_account_webhook_lookup of 0071_piti_gateway.sql), to read its encrypted secret and business.
+	// Shows that one row only, read only.
+	PaymentAccountID string
 }
 
 // LookupTx is GlobalTx plus the lookup settings of l, transaction-local like app.business_id.
@@ -226,6 +230,7 @@ func (r *Runner) run(ctx context.Context, businessID uuid.UUID, opts pgx.TxOptio
 			{"app.store_slug", m[0].lookup.StoreSlug},
 			{"app.store_order_token_hash", m[0].lookup.StoreOrderTokenHash},
 			{"app.shipment_ref", m[0].lookup.ShipmentRef},
+			{"app.payment_account_id", m[0].lookup.PaymentAccountID},
 		} {
 			if kv[1] == "" {
 				continue

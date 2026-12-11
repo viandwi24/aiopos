@@ -2,8 +2,10 @@
 // The inside of the dark admin navigation (DESIGN 2.4, 3.13): wordmark, business switcher, labelled
 // groups, and the account at the bottom. The same content sits in the fixed sidebar on a laptop and in the
 // drawer on a phone.
+import { Badge } from "@pos/ui/ui/badge";
 import { Button } from "@pos/ui/ui/button";
 import ArrowsClockwiseIcon from "phosphor-svelte/lib/ArrowsClockwise";
+import BankIcon from "phosphor-svelte/lib/Bank";
 import BarcodeIcon from "phosphor-svelte/lib/Barcode";
 import BooksIcon from "phosphor-svelte/lib/Books";
 import CalendarCheckIcon from "phosphor-svelte/lib/CalendarCheck";
@@ -44,6 +46,8 @@ import type { Component } from "svelte";
 import { messages, text } from "#lib";
 import { session } from "#lib/api/session.svelte.js";
 import { fill } from "#lib/catalog/text.js";
+import { refundAttention } from "#lib/piti/attention.svelte.js";
+import { attentionLabel, badgeText } from "#lib/piti/refunds.js";
 import { modulesStore } from "#lib/platform/instance.js";
 import { activeKeys } from "#lib/platform/summary.js";
 import { page } from "$app/state";
@@ -89,6 +93,7 @@ const icons: Record<NavIcon, Component<{ class?: string }>> = {
   storefront: ShoppingBagIcon,
   settings: GearSixIcon,
   payments: WalletIcon,
+  digitalPayments: BankIcon,
   reconcile: ScalesIcon,
   billing: CreditCardIcon,
   audit: ListMagnifyingGlassIcon,
@@ -98,6 +103,8 @@ const icons: Record<NavIcon, Component<{ class?: string }>> = {
   reviews: StarIcon,
   more: DotsThreeCircleIcon,
 };
+
+const attention = $derived(badgeText(refundAttention.count));
 
 const groups = $derived(navFor(session.business, undefined, new Set(activeKeys(modulesStore.items))));
 </script>
@@ -127,6 +134,9 @@ const groups = $derived(navFor(session.business, undefined, new Set(activeKeys(m
               onclick={() => onnavigate?.()}
             >
               <Icon class="size-4 shrink-0" />{item.label}
+              {#if item.id === "more" && attention}
+                <Badge variant="destructive" class="ms-auto" data-testid="nav-refund-badge" aria-label={attentionLabel(refundAttention.count)} title={attentionLabel(refundAttention.count)}>{attention}</Badge>
+              {/if}
             </a>
           {:else}
             <span

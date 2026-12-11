@@ -24,6 +24,7 @@
 | 0020 | Penyimpanan lokal MVP: IndexedDB di PWA dengan mitigasi, SQLite sebagai jalur pengerasan | Diterima untuk MVP; perlu konfirmasi user |
 | 0021 | Pembulatan pesanan dibagi ke baris saat refund | Diterima untuk MVP; perlu konfirmasi user |
 | 0022 | Selisih split per item dibagi ke semua anak | Diterima untuk MVP; perlu konfirmasi user |
+| 0023 | Piti sebagai gateway bawaan; modul Piti milik sendiri | Diterima |
 
 Membuat ADR baru: salin `docs/decisions/0000-template.md`, beri nomor berikutnya, ajukan lewat PR, dan bahas di tinjauan arsitektur.
 

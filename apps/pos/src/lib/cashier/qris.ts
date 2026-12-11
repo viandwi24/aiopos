@@ -18,7 +18,18 @@ export type QrisFailReason = "expired" | "cancelled" | "failed" | IntentFailure 
 export type QrisView =
   | { step: "idle" }
   | { step: "creating" }
-  | { step: "pending"; intent: PaymentIntent; secondsLeft: number }
+  | {
+      step: "pending";
+      intent: PaymentIntent;
+      /** Seconds of the sale window (`expires_at`). */
+      secondsLeft: number;
+      /** Seconds until the QR code itself dies (`qr_expires_at`, else `expires_at`). */
+      qrSecondsLeft: number;
+      /** The QR is dead but the sale window is still open: scanning it pays nothing new; "Perbarui QR" gets a fresh one. */
+      qrExpired: boolean;
+      /** The state of the last "Perbarui QR": `failed` keeps the button and says so. */
+      renew: "idle" | "busy" | "failed";
+    }
   | { step: "captured"; intent: PaymentIntent; amount: number }
   | { step: "failed"; reason: QrisFailReason };
 
@@ -53,6 +64,7 @@ export class QrisFlow {
   private current: PaymentIntent | null = null;
   private onCaptured: ((c: QrisCaptured) => void) | null = null;
   private checking = false;
+  private renewState: "idle" | "busy" | "failed" = "idle";
   private lastPoll = 0;
   /** A create that got no answer: sent again with the same id so the server never makes two bills. */
   private unsure: { key: string; id: string } | null = null;
@@ -105,6 +117,7 @@ export class QrisFlow {
     this.unsure = null;
     this.onCaptured = onCaptured;
     this.current = res.intent;
+    this.renewState = "idle";
     if (res.intent.status !== "pending") return this.settle(res.intent);
     this.lastPoll = this.d.now();
     this.show(res.intent);
@@ -116,6 +129,30 @@ export class QrisFlow {
     if (e.event !== QRIS_EVENT || !this.current || this.view.step !== "pending") return;
     const d = e.data as { intent_id?: unknown } | null;
     if (d && d.intent_id === this.current.id) void this.refresh();
+  }
+
+  /**
+   * "Perbarui QR": a fresh code for the same bill (`POST .../renew-qr`), shown after the QR died but the sale window is
+   * still open. Waiting goes on meanwhile: a payment made with the old code still counts. No answer keeps the button.
+   */
+  async renew(): Promise<void> {
+    const intent = this.current;
+    if (!intent || this.view.step !== "pending" || this.renewState === "busy") return;
+    this.renewState = "busy";
+    this.show(intent);
+    const res = await this.d.api.renew(intent.id);
+    if (this.current !== intent || this.view.step !== "pending") return;
+    if (!res.ok) {
+      this.renewState = "failed";
+      this.show(intent);
+      if (res.reason === "refused" || res.reason === "not_found") void this.refresh();
+      return;
+    }
+    this.renewState = "idle";
+    if (res.intent.status !== "pending") return this.settle(res.intent);
+    this.current = res.intent;
+    this.lastPoll = this.d.now();
+    this.show(res.intent);
   }
 
   /** "Batal": the bill is cancelled on the server. If it was paid in the meantime, the payment is kept. */
@@ -137,6 +174,7 @@ export class QrisFlow {
     const waiting = cancelOnServer && this.view.step === "pending";
     this.halt();
     this.current = null;
+    this.renewState = "idle";
     this.onCaptured = null;
     if (waiting && intent) void this.d.api.cancel(intent.id);
     this.set({ step: "idle" });
@@ -148,8 +186,18 @@ export class QrisFlow {
   }
 
   private show(intent: PaymentIntent): void {
-    const left = Math.max(Math.ceil((Date.parse(intent.expires_at) - this.d.now()) / 1_000), 0);
-    this.set({ step: "pending", intent, secondsLeft: left });
+    const now = this.d.now();
+    const left = Math.max(Math.ceil((Date.parse(intent.expires_at) - now) / 1_000), 0);
+    const qr = intent.qr_expires_at ? Date.parse(intent.qr_expires_at) : Number.NaN;
+    const qrLeft = Number.isNaN(qr) ? left : Math.min(Math.max(Math.ceil((qr - now) / 1_000), 0), left);
+    this.set({
+      step: "pending",
+      intent,
+      secondsLeft: left,
+      qrSecondsLeft: qrLeft,
+      qrExpired: qrLeft <= 0 && left > 0,
+      renew: this.renewState,
+    });
   }
 
   private tick(): void {

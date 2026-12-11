@@ -70,8 +70,8 @@ export const setupUi = {
   payments: {
     methods: "Metode bayar",
     cashAlways: "Selalu aktif",
-    qris: "QRIS diatur di Pengaturan, tab Pembayaran.",
-    qrisOpen: "Buka Pengaturan",
+    qris: "QRIS diaktifkan di Pembayaran digital: daftar, lengkapi data, lalu kasir bisa menerima QRIS.",
+    qrisOpen: "Buka Pembayaran digital",
     taxQuestion: "Apakah struk Anda memungut pajak atau biaya layanan?",
     taxNo: "Tidak",
     taxYes: "Ya",

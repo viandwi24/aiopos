@@ -46,6 +46,11 @@ export const platform = {
     unknownModule: "Modul tanpa nama",
     // Names and one-line descriptions by module key. A key the app does not know shows its key.
     known: {
+      "payments.piti_own": {
+        name: "Piti milik sendiri",
+        about:
+          "Pakai akun Piti Anda sendiri untuk QRIS: tempel kunci API dan rahasia webhook, uang masuk ke akun Piti Anda.",
+      },
       "insights.daily_tally": {
         name: "Penjualan harian per jam",
         about: "Kartu di Ringkasan: jumlah transaksi dan omzet hari ini, per jam.",

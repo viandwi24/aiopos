@@ -259,6 +259,13 @@ export const kasir = {
     qrTooLong: "Kode QR tidak bisa ditampilkan di layar ini. Batalkan dan pilih metode lain.",
     countdown: "Berlaku {time} lagi",
     waiting: "Menunggu pembayaran…",
+    saleCountdown: "Tagihan terbuka {time} lagi",
+    qrExpired: "QR kedaluwarsa",
+    qrExpiredBody:
+      "Jangan dipindai lagi. Tekan Perbarui QR untuk kode baru; tagihan dan nominalnya tetap sama.",
+    renew: "Perbarui QR",
+    renewing: "Memperbarui…",
+    renewFailed: "QR belum bisa diperbarui. Periksa internet, lalu coba lagi.",
     cancel: "Batal",
     cancelLabel: "Batalkan tagihan QRIS",
     paid: "QRIS diterima {amount}",
@@ -272,6 +279,9 @@ export const kasir = {
       unavailable: "Penyedia QRIS sedang tidak bisa dipakai. Pilih metode lain.",
       refused:
         "Server menolak tagihan QRIS ini. Pilih metode lain, atau minta pemilik memeriksa metode QRIS.",
+      not_ready:
+        "QRIS belum aktif untuk usaha ini. Minta pemilik membuka Lainnya > Pembayaran digital. Untuk sekarang, pilih metode lain.",
+      unsupported: "QRIS sedang tidak aktif sebagai metode bayar. Pilih metode lain.",
       not_found: "Tagihan QRIS tidak ditemukan di server. Buat ulang atau pilih metode lain.",
       no_session: "Kasir belum masuk. Masuk dulu, lalu coba lagi.",
     },

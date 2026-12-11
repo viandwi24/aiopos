@@ -153,4 +153,5 @@ Kunci yang terdaftar di `apps/api/cmd/api/modules*.go` per 10 Des 2026 (semua ma
 | `retail.price_types` | `modules/pricetypes` | `retail-price-types.md` |
 | `retail.bundles` | `modules/bundles` | `retail-bundles.md` |
 | `retail.imei` | `modules/imei` | `retail-imei.md` |
+| `payments.piti_own` | `modules/pitiown` | `payments-piti-own.md` |
 | `insights.daily_tally` | `modules/dailytally` | di bagian 4.1 |

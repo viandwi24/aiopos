@@ -298,10 +298,30 @@ var policies = map[string]routePolicy{
 	"DELETE /v1/open-orders/{order_id}/claim": deviceOnly,
 
 	// Payments from the till.
-	"POST /v1/payment-intents":                    deviceOnly,
-	"GET /v1/payment-intents/{intent_id}":         deviceOnly,
-	"POST /v1/payment-intents/{intent_id}/cancel": deviceOnly,
-	"POST /v1/webhooks/payments/{provider}":       public, // authenticated by the provider's signature in the handler
+	"POST /v1/payment-intents":                      deviceOnly,
+	"GET /v1/payment-intents/{intent_id}":           deviceOnly,
+	"POST /v1/payment-intents/{intent_id}/cancel":   deviceOnly,
+	"POST /v1/payment-intents/{intent_id}/renew-qr": deviceOnly,
+	"POST /v1/webhooks/payments/{provider}":         public, // authenticated by the provider's signature in the handler
+	// Piti own-keys webhook (CORE-38): authenticated by the signature with the account's own secret.
+	"POST /v1/webhooks/payments/piti/{account_id}": public,
+	// Piti sub-merchant onboarding and own keys (CORE-38, ADR-0023). Same permission as the route admin; the own-keys
+	// calls also need the module payments.piti_own on (checked by the service: 409 module_not_active). Storing or
+	// removing a key asks for a recent password.
+	"GET /v1/payments/piti/merchant":                 member(auth.SettingsManage),
+	"POST /v1/payments/piti/merchant":                member(auth.SettingsManage),
+	"POST /v1/payments/piti/merchant/refresh":        member(auth.SettingsManage),
+	"GET /v1/payments/piti/merchant/verification":    member(auth.SettingsManage),
+	"PATCH /v1/payments/piti/merchant/verification":  member(auth.SettingsManage),
+	"POST /v1/payments/piti/merchant/documents":      member(auth.SettingsManage),
+	"PUT /v1/payments/piti/merchant/payout-account":  {Who: byUser, Business: true, AnyOf: []auth.Permission{auth.SettingsManage}, Sensitive: true},
+	"POST /v1/payments/piti/merchant/submit":         member(auth.SettingsManage),
+	"POST /v1/payments/piti/merchant/agreement-link": member(auth.SettingsManage),
+	"GET /v1/payments/piti/own":                      member(auth.SettingsManage),
+	"POST /v1/payments/piti/own":                     member(auth.SettingsManage),
+	"DELETE /v1/payments/piti/own":                   {Who: byUser, Business: true, AnyOf: []auth.Permission{auth.SettingsManage}, Sensitive: true},
+	"PUT /v1/payments/piti/own/keys":                 {Who: byUser, Business: true, AnyOf: []auth.Permission{auth.SettingsManage}, Sensitive: true},
+	"POST /v1/payments/piti/own/test":                member(auth.SettingsManage),
 	// QRIS intents and orphan payments in the admin (CORE-17, US-064): reading is a report;
 	// settling an orphan moves money records, so it is the owner's (settings.manage). The mock
 	// simulator exists only with PAYMENT_PROVIDER=mock (404 otherwise).
@@ -313,6 +333,8 @@ var policies = map[string]routePolicy{
 	// Provider routes, settlement import and reconciliation (PKG-03). The settlement screens also need an
 	// account that covers every outlet (the handler checks it).
 	"GET /v1/payments/routes":                       member(auth.SettingsManage),
+	"GET /v1/payments/provider-refunds":             member(auth.SettingsManage),
+	"POST /v1/payments/provider-refunds/{id}/retry": member(auth.SettingsManage),
 	"PUT /v1/payments/routes/{method_code}":         member(auth.SettingsManage),
 	"GET /v1/payments/intents/{intent_id}/attempts": member(auth.ReportView),
 	"POST /v1/payments/settlements/import":          member(auth.SettingsManage),

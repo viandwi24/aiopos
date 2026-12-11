@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -20,8 +21,10 @@ import (
 	"pos/api/internal/core/payments/api"
 	"pos/api/internal/core/payments/provider"
 	"pos/api/internal/core/payments/store"
+	platformapi "pos/api/internal/core/platform/api"
 	"pos/api/internal/platform/apperr"
 	"pos/api/internal/platform/events"
+	"pos/api/internal/platform/secretbox"
 	"pos/api/internal/platform/stream"
 	"pos/api/internal/platform/tenant"
 )
@@ -45,6 +48,15 @@ type IntentOptions struct {
 	Simulator bool
 	Now       func() time.Time
 	Log       *slog.Logger
+	// Secrets seals and opens a business's own gateway keys (CORE-38); nil: own keys are off.
+	Secrets *secretbox.Box
+	// Modules answers whether the module of an own-keys provider is on for a business; nil: not checked (tests).
+	Modules platformapi.Modules
+	// PublicBaseURL is the public address of the API, for the webhook URL shown to the owner.
+	PublicBaseURL string
+	// Production refuses test-mode keys of a business (CORE-38); SkipWebhookCheck is the dev fake (PITI_FAKE), which has no
+	// dashboard to set an address in.
+	Production, SkipWebhookCheck bool
 }
 
 // IntentService implements api.Intents.
@@ -52,6 +64,9 @@ type IntentService struct {
 	run *tenant.Runner
 	opt IntentOptions
 	reg *registry
+
+	regLimit  registrationLimiter
+	checkedAt sync.Map // intent id -> last time Piti was asked about it (1 check per 5 s per payment)
 }
 
 var (
@@ -83,7 +98,7 @@ func toIntent(r store.PaymentIntent) api.Intent {
 		ID: r.ID, BusinessID: r.BusinessID, OutletID: r.OutletID, DeviceID: r.DeviceID, OrderID: r.OrderID.UUID,
 		MethodCode: r.MethodCode, ProviderCode: r.ProviderCode, ProviderRef: r.ProviderRef.String, Amount: r.Amount,
 		Status: r.Status, QRPayload: r.QrPayload.String, LateCapture: r.LateCapture, ExpiresAt: r.ExpiresAt,
-		CreatedAt: r.CreatedAt, CapturedAt: r.CapturedAt, ClosedAt: r.ClosedAt,
+		CreatedAt: r.CreatedAt, CapturedAt: r.CapturedAt, ClosedAt: r.ClosedAt, QRExpiresAt: r.QrExpiresAt,
 	}
 	if r.CapturedAmount.Valid {
 		v := r.CapturedAmount.Int64
@@ -219,11 +234,11 @@ func (s *IntentService) create(ctx context.Context, d api.Device, in api.CreateI
 			charge = row.Status == api.IntentPending && !row.ProviderRef.Valid
 			if charge {
 				// Resume where the intent is: a resend never goes back to an earlier provider.
-				pl, perr := s.planFor(ctx, q, d.BusinessID, row.MethodCode)
+				pl, perr := s.planFor(ctx, tx, d.BusinessID, row.MethodCode)
 				if perr != nil && !errors.Is(perr, api.ErrProviderUnavailable) {
 					return perr
 				}
-				fallbackOn, cands = pl.fallbackOn, pl.startAt(row.ProviderCode, s.reg)
+				fallbackOn, cands = pl.fallbackOn, pl.startAt(ctx, tx, s, d.BusinessID, row.ProviderCode)
 				if perr != nil {
 					fallbackOn = api.FallbackOnFailure
 				}
@@ -249,7 +264,7 @@ func (s *IntentService) create(ctx context.Context, d api.Device, in api.CreateI
 		if err != nil {
 			return fmt.Errorf("read method: %w", err)
 		}
-		pl, err := s.planFor(ctx, q, d.BusinessID, in.MethodCode)
+		pl, err := s.planFor(ctx, tx, d.BusinessID, in.MethodCode)
 		if err != nil {
 			return err
 		}
@@ -291,6 +306,11 @@ func (s *IntentService) create(ctx context.Context, d api.Device, in api.CreateI
 
 // Get implements api.Intents.
 func (s *IntentService) Get(ctx context.Context, d api.Device, id uuid.UUID) (api.Intent, error) {
+	// The till polls this while the customer pays ("Cek pembayaran"): a charge still pending at a real provider is asked
+	// about first (at most once per 5 seconds per payment), so a lost webhook does not leave the sale waiting.
+	if err := s.checkIntent(ctx, d.BusinessID, id); err != nil {
+		s.opt.Log.Warn("payment status check failed", "intent_id", id, "err", err)
+	}
 	var out store.PaymentIntent
 	err := s.run.Tx(ctx, d.BusinessID, func(ctx context.Context, tx pgx.Tx) error {
 		r, err := store.New(tx).GetIntentForUpdate(ctx, store.GetIntentForUpdateParams{BusinessID: d.BusinessID, ID: id})
